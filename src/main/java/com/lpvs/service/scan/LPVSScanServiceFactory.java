@@ -11,7 +11,6 @@ import com.lpvs.service.LPVSLicenseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
 import java.lang.reflect.Constructor;
 
 /**
@@ -29,12 +28,14 @@ public class LPVSScanServiceFactory {
     /**
      * The service for managing licenses, providing operations related to licenses.
      */
-    @Autowired LPVSLicenseService licenseService;
+    @Autowired
+    LPVSLicenseService licenseService;
 
     /**
      * The repository for LPVSLicense entities, allowing database interactions for licenses.
      */
-    @Autowired LPVSLicenseRepository lpvsLicenseRepository;
+    @Autowired
+    LPVSLicenseRepository lpvsLicenseRepository;
 
     /**
      * Creates a scan service based on the specified scanner type and configuration.
@@ -46,17 +47,7 @@ public class LPVSScanServiceFactory {
      *                                  the creation process.
      */
     public LPVSScanService createScanService(String scannerType, boolean isInternal) {
-        try {
-            Class<?> serviceClass = Class.forName(getServiceClassName(scannerType, isInternal));
-            Constructor<?> constructor =
-                    serviceClass.getDeclaredConstructor(
-                            Boolean.class, LPVSLicenseService.class, LPVSLicenseRepository.class);
-            return (LPVSScanService)
-                    constructor.newInstance(debug, licenseService, lpvsLicenseRepository);
-        } catch (Exception e) {
-            throw new IllegalArgumentException(
-                    "Error creating scan service for type: " + scannerType, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -68,15 +59,6 @@ public class LPVSScanServiceFactory {
      * @throws IllegalArgumentException if the specified scanner type is null or empty string.
      */
     protected String getServiceClassName(String scannerType, boolean isInternal) {
-        if (scannerType != null && !scannerType.isEmpty()) {
-            return "com.lpvs."
-                    + (isInternal ? "internal." : "")
-                    + "service.scan.scanner.LPVS"
-                    + scannerType.substring(0, 1).toUpperCase()
-                    + scannerType.substring(1)
-                    + "DetectService";
-        } else {
-            throw new IllegalArgumentException("Scanner type cannot be null or empty.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

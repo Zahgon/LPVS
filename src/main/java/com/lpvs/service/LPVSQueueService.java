@@ -49,7 +49,7 @@ public class LPVSQueueService {
      * @throws InterruptedException If interrupted while waiting for the element.
      */
     public LPVSQueue getQueueFirstElement() throws InterruptedException {
-        return QUEUE.takeFirst();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -59,7 +59,7 @@ public class LPVSQueueService {
      * @throws InterruptedException If interrupted while waiting to add the element.
      */
     public void addFirst(LPVSQueue webhookConfig) throws InterruptedException {
-        QUEUE.putFirst(webhookConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,7 +69,7 @@ public class LPVSQueueService {
      * @throws InterruptedException If interrupted while waiting to add the element.
      */
     public void add(LPVSQueue webhookConfig) throws InterruptedException {
-        QUEUE.put(webhookConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -78,8 +78,7 @@ public class LPVSQueueService {
      * @param webhookConfig The LPVSQueue element to be deleted.
      */
     public void delete(LPVSQueue webhookConfig) {
-        queueRepository.deleteById(webhookConfig.getId());
-        QUEUE.remove(webhookConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -88,7 +87,7 @@ public class LPVSQueueService {
      * @return The BlockingDeque containing LPVSQueue elements.
      */
     public BlockingDeque<LPVSQueue> getQueue() {
-        return QUEUE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -97,12 +96,6 @@ public class LPVSQueueService {
      * @throws InterruptedException If interrupted while processing the queue.
      */
     public void checkForQueue() throws InterruptedException {
-        QUEUE.clear();
-        log.debug("Checking for previous queue");
-        List<LPVSQueue> webhookConfigList = queueRepository.findAll();
-        for (LPVSQueue webhook : webhookConfigList) {
-            log.info("Add WebHook id = " + webhook.getId() + " to the queue.");
-            QUEUE.putFirst(webhook);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

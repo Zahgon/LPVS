@@ -16,17 +16,14 @@ public enum LPVSVcs {
      * Represents the GitHub version control system.
      */
     GITHUB("github"),
-
     /**
      * Represents the Swarm version control system.
      */
     SWARM("swarm"),
-
     /**
      * Represents the Gerrit version control system.
      */
     GERRIT("gerrit"),
-
     /**
      * Represents the GitLab version control system.
      */
@@ -52,7 +49,7 @@ public enum LPVSVcs {
      * @return The string representation of the version control system.
      */
     public String getVcs() {
-        return vcs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -62,7 +59,7 @@ public enum LPVSVcs {
      */
     @Override
     public String toString() {
-        return getVcs();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -72,16 +69,6 @@ public enum LPVSVcs {
      * @return The corresponding LPVSVcs enum constant, or null if not found.
      */
     public static LPVSVcs convertFrom(String action) {
-        if (action.equals(GITHUB.getVcs())) {
-            return GITHUB;
-        } else if (action.equals(GERRIT.getVcs())) {
-            return GERRIT;
-        } else if (action.equals(SWARM.getVcs())) {
-            return SWARM;
-        } else if (action.equals(GITLAB.getVcs())) {
-            return GITLAB;
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

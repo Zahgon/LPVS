@@ -16,7 +16,6 @@ import com.lpvs.util.LPVSExitHandler;
 import com.lpvs.util.LPVSPayloadUtil;
 import com.lpvs.entity.LPVSResponseWrapper;
 import lombok.extern.slf4j.Slf4j;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
@@ -31,7 +30,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.HtmlUtils;
-
 import java.io.IOException;
 import java.util.Date;
 import java.util.Optional;
@@ -63,27 +61,20 @@ public class GitHubController {
      */
     @PostConstruct
     public void initializeGitHubController() {
-        this.GITHUB_SECRET =
-                Optional.ofNullable(this.GITHUB_SECRET)
-                        .filter(s -> !s.isEmpty())
-                        .orElse(
-                                Optional.ofNullable(System.getenv("LPVS_GITHUB_SECRET"))
-                                        .orElse(""));
-        if (this.GITHUB_SECRET.isEmpty()) {
-            log.error("LPVS_GITHUB_SECRET (github.secret) is not set.");
-            exitHandler.exit(-1);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * LPVSQueueService for handling user-related business logic.
      */
-    @Autowired private LPVSQueueService queueService;
+    @Autowired
+    private LPVSQueueService queueService;
 
     /**
      * LPVSQueueRepository for accessing and managing LPVSQueue entities.
      */
-    @Autowired private LPVSQueueRepository queueRepository;
+    @Autowired
+    private LPVSQueueRepository queueRepository;
 
     /**
      * LPVSGitHubService for handling GitHub-related actions.
@@ -101,8 +92,11 @@ public class GitHubController {
     private LPVSExitHandler exitHandler;
 
     private static final String SIGNATURE = "X-Hub-Signature-256";
+
     private static final String SUCCESS = "Success";
+
     private static final String ERROR = "Error";
+
     private static final String ALGORITHM = "HmacSHA256";
 
     /**
@@ -116,13 +110,7 @@ public class GitHubController {
      * @param GITHUB_SECRET     The GitHub secret used for validating webhook payloads.
      * @param exitHandler       LPVSExitHandler for handling application exit scenarios.
      */
-    public GitHubController(
-            LPVSQueueService queueService,
-            LPVSGitHubService gitHubService,
-            LPVSGitHubConnectionService gitHubConnectionService,
-            LPVSQueueRepository queueRepository,
-            @Value("${github.secret:}") String GITHUB_SECRET,
-            LPVSExitHandler exitHandler) {
+    public GitHubController(LPVSQueueService queueService, LPVSGitHubService gitHubService, LPVSGitHubConnectionService gitHubConnectionService, LPVSQueueRepository queueRepository, @Value("${github.secret:}") String GITHUB_SECRET, LPVSExitHandler exitHandler) {
         this.queueService = queueService;
         this.gitHubService = gitHubService;
         this.gitHubConnectionService = gitHubConnectionService;
@@ -143,11 +131,8 @@ public class GitHubController {
      * @throws IOException If an input or output error occurs during request forwarding.
      */
     @RequestMapping(method = RequestMethod.POST)
-    public void forwardToWebhook(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        // Forward the request to the `/webhooks` endpoint
-        RequestDispatcher dispatcher = request.getRequestDispatcher("/webhooks");
-        dispatcher.forward(request, response);
+    public void forwardToWebhook(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -159,49 +144,8 @@ public class GitHubController {
      * @throws Exception if an error occurs during processing.
      */
     @RequestMapping(value = "/webhooks", method = RequestMethod.POST)
-    public ResponseEntity<LPVSResponseWrapper> gitHubWebhooks(
-            @RequestHeader(SIGNATURE) String signature, @RequestBody String payload)
-            throws Exception {
-        log.debug("New GitHub webhook request received");
-
-        // Validate and sanitize user inputs to prevent XSS attacks
-        // if signature is empty - return 401
-        if (!StringUtils.hasText(signature) || signature.length() > 72) {
-            log.error("Received empty or too long signature");
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .headers(LPVSPayloadUtil.generateSecurityHeaders())
-                    .body(new LPVSResponseWrapper(ERROR));
-        }
-        if (!GITHUB_SECRET.trim().isEmpty() && wrongSecret(signature, payload)) {
-            log.error("Received empty or incorrect GITHUB_SECRET");
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .headers(LPVSPayloadUtil.generateSecurityHeaders())
-                    .body(new LPVSResponseWrapper(ERROR));
-        }
-
-        // if payload is empty, don't do anything
-        if (!StringUtils.hasText(payload)) {
-            log.debug("Response to empty payload sent");
-            // Implement Content Security Policy (CSP) headers
-            return ResponseEntity.ok()
-                    .headers(LPVSPayloadUtil.generateSecurityHeaders())
-                    .body(new LPVSResponseWrapper(SUCCESS));
-        } else if (LPVSPayloadUtil.checkPayload(payload)) {
-            LPVSQueue webhookConfig = LPVSPayloadUtil.getGitHubWebhookConfig(payload);
-            webhookConfig.setDate(new Date());
-            webhookConfig.setReviewSystemType("github");
-            queueRepository.save(webhookConfig);
-            log.debug("Pull request scanning is enabled");
-            gitHubService.setPendingCheck(webhookConfig);
-            log.debug("Set status to Pending done");
-            queueService.addFirst(webhookConfig);
-            log.debug("Put Webhook config to the queue done");
-        }
-
-        log.debug("Response sent");
-        return ResponseEntity.ok()
-                .headers(LPVSPayloadUtil.generateSecurityHeaders())
-                .body(new LPVSResponseWrapper(SUCCESS));
+    public ResponseEntity<LPVSResponseWrapper> gitHubWebhooks(@RequestHeader(SIGNATURE) String signature, @RequestBody String payload) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -218,51 +162,9 @@ public class GitHubController {
      *         If successful, returns HTTP 200 OK with the success message.
      *         If there are validation errors or security issues, returns HTTP 403 FORBIDDEN.
      */
-    @RequestMapping(
-            value = "/scan/{gitHubOrg}/{gitHubRepo}/{prNumber}",
-            method = RequestMethod.POST)
-    public ResponseEntity<LPVSResponseWrapper> gitHubSingleScan(
-            @PathVariable("gitHubOrg") @NotEmpty @Valid String gitHubOrg,
-            @PathVariable("gitHubRepo") @NotEmpty @Valid String gitHubRepo,
-            @PathVariable("prNumber") @Min(1) @Valid Integer prNumber) {
-        log.debug("New GitHub single scan request received");
-
-        if (GITHUB_SECRET.trim().isEmpty()) {
-            log.error("Received empty GITHUB_SECRET");
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .headers(LPVSPayloadUtil.generateSecurityHeaders())
-                    .body(new LPVSResponseWrapper(ERROR));
-        }
-
-        // Validate and sanitize user inputs to prevent XSS attacks
-        gitHubOrg = HtmlUtils.htmlEscape(gitHubOrg);
-        gitHubRepo = HtmlUtils.htmlEscape(gitHubRepo);
-
-        try {
-            GitHub gitHub = gitHubConnectionService.connectToGitHubApi();
-            GHRepository repository = gitHub.getRepository(gitHubOrg + "/" + gitHubRepo);
-            GHPullRequest pullRequest = repository.getPullRequest(prNumber);
-            LPVSQueue scanConfig = LPVSPayloadUtil.getGitHubWebhookConfig(repository, pullRequest);
-            scanConfig.setAction(LPVSPullRequestAction.SINGLE_SCAN);
-            scanConfig.setAttempts(0);
-            scanConfig.setDate(new Date());
-            scanConfig.setReviewSystemType("github");
-            queueRepository.save(scanConfig);
-            log.debug("Pull request scanning is enabled");
-            gitHubService.setPendingCheck(scanConfig);
-            log.debug("Set status to Pending done");
-            queueService.addFirst(scanConfig);
-            log.debug("Put Scan config to the queue done");
-            log.debug("Response sent");
-            return ResponseEntity.ok()
-                    .headers(LPVSPayloadUtil.generateSecurityHeaders())
-                    .body(new LPVSResponseWrapper(SUCCESS));
-        } catch (Exception e) {
-            log.error("Can't authorize single pull request scan " + e.getMessage());
-        }
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .headers(LPVSPayloadUtil.generateSecurityHeaders())
-                .body(new LPVSResponseWrapper(ERROR));
+    @RequestMapping(value = "/scan/{gitHubOrg}/{gitHubRepo}/{prNumber}", method = RequestMethod.POST)
+    public ResponseEntity<LPVSResponseWrapper> gitHubSingleScan(@PathVariable("gitHubOrg") @NotEmpty @Valid String gitHubOrg, @PathVariable("gitHubRepo") @NotEmpty @Valid String gitHubRepo, @PathVariable("prNumber") @Min(1) @Valid Integer prNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -274,16 +176,6 @@ public class GitHubController {
      * @throws Exception if an error occurs during signature verification.
      */
     public boolean wrongSecret(String signature, String payload) throws Exception {
-        String lpvsSecret = signature.split("=", 2)[1];
-
-        SecretKeySpec key = new SecretKeySpec(GITHUB_SECRET.getBytes("utf-8"), ALGORITHM);
-        Mac mac = Mac.getInstance(ALGORITHM);
-        mac.init(key);
-        String githubSecret = Hex.encodeHexString(mac.doFinal(payload.getBytes("utf-8")));
-
-        log.debug("lpvs   signature: " + lpvsSecret);
-        log.debug("github signature: " + githubSecret);
-
-        return !lpvsSecret.equals(githubSecret);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

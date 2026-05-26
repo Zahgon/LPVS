@@ -12,7 +12,6 @@ import org.kohsuke.github.GHPullRequestFileDetail;
 import org.springframework.util.FileSystemUtils;
 import org.springframework.web.util.HtmlUtils;
 import io.micrometer.common.util.StringUtils;
-
 import java.io.File;
 import java.io.FileWriter;
 import java.io.BufferedWriter;
@@ -48,49 +47,8 @@ public class LPVSFileUtil {
      * @param patchedLines  The content to be written to the file.
      * @return {@code true} if file is saved, {@code false} otherwise.
      */
-    public static boolean saveFile(
-            String fileName, String directoryPath, List<String> patchedLines) {
-        if (patchedLines == null || patchedLines.isEmpty()) {
-            log.error("Empty patch for file " + fileName);
-            return false;
-        }
-        int cnt = 1;
-        StringBuilder prettyPatch = new StringBuilder();
-        for (String patchedLine : patchedLines) {
-            // empty line
-            if (patchedLine.isEmpty()) {
-                prettyPatch.append("\n");
-                cnt++;
-            }
-            // added and unchanged lines
-            else if (patchedLine.charAt(0) == '+' || patchedLine.charAt(0) == ' ') {
-                prettyPatch.append(patchedLine.substring(1));
-                prettyPatch.append("\n");
-                cnt++;
-            }
-            // information(location, number of lines) about changed lines
-            else if (patchedLine.charAt(0) == '@') {
-                int fIndex = patchedLine.indexOf("+") + 1;
-                int lIndex = patchedLine.indexOf(',', fIndex);
-                if (lIndex == -1) lIndex = patchedLine.indexOf(' ', fIndex);
-                int startLine = Integer.parseInt(patchedLine.substring(fIndex, lIndex));
-                log.debug("Line from: " + startLine + " Git string: " + patchedLine);
-                for (int i = cnt; i < startLine; i++) {
-                    prettyPatch.append("\n");
-                }
-                cnt = startLine;
-            }
-        }
-
-        if (!prettyPatch.isEmpty()) {
-            try {
-                saveFileToDisk(directoryPath, fileName, prettyPatch.toString());
-            } catch (IOException e) {
-                log.error(e.getMessage());
-                return false;
-            }
-        }
-        return true;
+    public static boolean saveFile(String fileName, String directoryPath, List<String> patchedLines) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -100,35 +58,8 @@ public class LPVSFileUtil {
      * @param content The content to be written to the file.
      * @throws IOException If there is an error while creating the folder or writing the file.
      */
-    public static void saveFileToDisk(String localDirectoryPath, String fileName, String content)
-            throws IOException {
-        if (fileName.contains("/")) {
-            String filepath = fileName.substring(0, fileName.lastIndexOf("/"));
-            Path resultFolder = Paths.get(localDirectoryPath + File.separator + filepath);
-            if (!Files.exists(resultFolder)) {
-                try {
-                    // create folder
-                    Files.createDirectories(resultFolder);
-                    log.debug("Folder created successfully.");
-                } catch (IOException e) {
-                    log.error(e.getMessage());
-                    throw new IOException("Failed to create folder " + resultFolder);
-                }
-            } else {
-                log.debug("Folder already exists.");
-            }
-        }
-
-        try (FileWriter fileWriter =
-                        new FileWriter(
-                                localDirectoryPath + File.separator + fileName,
-                                StandardCharsets.UTF_8);
-                BufferedWriter writer = new BufferedWriter(fileWriter)) {
-            writer.write(content);
-        } catch (IOException e) {
-            log.error(e.getMessage());
-            throw new IOException("Error while writing file " + fileName);
-        }
+    public static void saveFileToDisk(String localDirectoryPath, String fileName, String content) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -138,22 +69,8 @@ public class LPVSFileUtil {
      * @param webhookConfig  The {@link LPVSQueue} configuration for the webhook.
      * @return The path to the directory where the files are saved.
      */
-    public static String saveGithubDiffs(
-            Iterable<GHPullRequestFileDetail> files, LPVSQueue webhookConfig) {
-        String directoryPath = LPVSFileUtil.getLocalDirectoryPath(webhookConfig);
-        deleteIfExists(directoryPath);
-        boolean result = new File(directoryPath).mkdirs();
-        if (result) {
-            for (GHPullRequestFileDetail file : files) {
-                if (file.getPatch() != null) {
-                    List<String> patch = Arrays.asList(file.getPatch().split("\n"));
-                    saveFile(file.getFilename(), directoryPath, patch);
-                } else {
-                    log.error("NULL PATCH for file " + file.getFilename());
-                }
-            }
-        }
-        return directoryPath;
+    public static String saveGithubDiffs(Iterable<GHPullRequestFileDetail> files, LPVSQueue webhookConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -164,38 +81,7 @@ public class LPVSFileUtil {
      * @throws IOException if an I/O error occurs
      */
     public static void copyFiles(String sourcePath, String directoryPath) throws IOException {
-        deleteIfExists(directoryPath);
-        File destination = new File(directoryPath);
-        File source = new File(sourcePath);
-        if (destination.mkdirs()) {
-            if (source.isDirectory()) {
-                File[] files = source.listFiles();
-                if (files != null) {
-                    for (File file : files) {
-                        if (file.isFile()) {
-                            Files.copy(
-                                    file.toPath(),
-                                    new File(destination, file.getName()).toPath(),
-                                    StandardCopyOption.REPLACE_EXISTING);
-                        } else if (file.isDirectory()) {
-                            File destinationSubdir = new File(destination, file.getName());
-                            boolean isCreated = destinationSubdir.mkdirs();
-                            if (!isCreated) {
-                                throw new IOException(
-                                        "Failed to create directory: "
-                                                + destinationSubdir.getAbsolutePath());
-                            }
-                            copyFiles(file.getAbsolutePath(), destinationSubdir.getAbsolutePath());
-                        }
-                    }
-                }
-            } else if (source.isFile()) {
-                Files.copy(
-                        source.toPath(),
-                        new File(destination, source.getName()).toPath(),
-                        StandardCopyOption.REPLACE_EXISTING);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -204,10 +90,7 @@ public class LPVSFileUtil {
      * @param path The path of the directory to be deleted.
      */
     public static void deleteIfExists(String path) {
-        File dir = new File(path);
-        if (dir.exists()) {
-            FileSystemUtils.deleteRecursively(dir);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -217,31 +100,7 @@ public class LPVSFileUtil {
      * @return The local directory path.
      */
     public static String getLocalDirectoryPath(LPVSQueue webhookConfig) {
-        if (StringUtils.isBlank(webhookConfig.getHeadCommitSHA())) {
-            return System.getProperty("user.home")
-                    + File.separator
-                    + "LPVS"
-                    + File.separator
-                    + "Projects"
-                    + File.separator
-                    + LPVSPayloadUtil.getRepositoryName(webhookConfig)
-                    + File.separator
-                    + webhookConfig.getId()
-                    + "-"
-                    + LPVSPayloadUtil.getPullRequestId(webhookConfig);
-        } else {
-            return System.getProperty("user.home")
-                    + File.separator
-                    + "LPVS"
-                    + File.separator
-                    + "Projects"
-                    + File.separator
-                    + LPVSPayloadUtil.getRepositoryName(webhookConfig)
-                    + File.separator
-                    + webhookConfig.getId()
-                    + "-"
-                    + webhookConfig.getHeadCommitSHA();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -251,27 +110,7 @@ public class LPVSFileUtil {
      * @return The file path for storing scan results in JSON format.
      */
     public static String getScanResultsJsonFilePath(LPVSQueue webhookConfig) {
-        String fileName = null;
-        if (StringUtils.isBlank(webhookConfig.getHeadCommitSHA())) {
-            fileName =
-                    webhookConfig.getId() + "-" + LPVSPayloadUtil.getPullRequestId(webhookConfig);
-        } else {
-            fileName =
-                    webhookConfig.getId()
-                            + "-"
-                            + HtmlUtils.htmlEscape(webhookConfig.getHeadCommitSHA());
-        }
-
-        return System.getProperty("user.home")
-                + File.separator
-                + "LPVS"
-                + File.separator
-                + "Results"
-                + File.separator
-                + LPVSPayloadUtil.getRepositoryName(webhookConfig)
-                + File.separator
-                + fileName
-                + ".json";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -281,13 +120,7 @@ public class LPVSFileUtil {
      * @return The directory path for storing scan results.
      */
     public static String getScanResultsDirectoryPath(LPVSQueue webhookConfig) {
-        return System.getProperty("user.home")
-                + File.separator
-                + "LPVS"
-                + File.separator
-                + "Results"
-                + File.separator
-                + LPVSPayloadUtil.getRepositoryName(webhookConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -297,7 +130,6 @@ public class LPVSFileUtil {
      * @return Local directory path for the given LPVSQueue.
      */
     public static String getPathByPullRequest(LPVSQueue webhookConfig) {
-        if (webhookConfig == null) return null;
-        return getLocalDirectoryPath(webhookConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

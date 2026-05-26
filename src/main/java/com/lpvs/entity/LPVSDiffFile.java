@@ -8,7 +8,6 @@ package com.lpvs.entity;
 
 import lombok.Getter;
 import lombok.Setter;
-
 import java.util.LinkedList;
 import java.util.List;
 
@@ -18,6 +17,7 @@ import java.util.List;
 @Getter
 @Setter
 public class LPVSDiffFile {
+
     /**
      * The old file name before changes.
      */
@@ -39,7 +39,6 @@ public class LPVSDiffFile {
      * @param line The line to be appended.
      */
     public void appendPatchedLine(String line) {
-        if (this.changedLines == null) this.changedLines = new LinkedList<>();
-        this.changedLines.add(line);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,7 +10,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
@@ -104,13 +103,7 @@ public class LPVSPullRequest implements Serializable {
      */
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        LPVSPullRequest that = (LPVSPullRequest) o;
-        return date.equals(that.date)
-                && repositoryName.equals(that.repositoryName)
-                && pullRequestUrl.equals(that.pullRequestUrl)
-                && pullRequestFilesUrl.equals(that.pullRequestFilesUrl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,6 +113,6 @@ public class LPVSPullRequest implements Serializable {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(date, repositoryName, pullRequestUrl, pullRequestFilesUrl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

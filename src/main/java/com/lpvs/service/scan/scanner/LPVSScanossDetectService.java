@@ -16,7 +16,6 @@ import com.lpvs.service.LPVSLicenseService;
 import com.lpvs.service.scan.LPVSScanService;
 import com.lpvs.util.LPVSFileUtil;
 import com.lpvs.util.LPVSPayloadUtil;
-
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +25,6 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
-
 import static com.lpvs.util.LPVSFileUtil.getScanResultsDirectoryPath;
 import static com.lpvs.util.LPVSFileUtil.getScanResultsJsonFilePath;
 
@@ -41,12 +39,14 @@ public class LPVSScanossDetectService implements LPVSScanService {
     /**
      * The service for managing licenses, providing operations related to licenses.
      */
-    @Autowired private LPVSLicenseService licenseService;
+    @Autowired
+    private LPVSLicenseService licenseService;
 
     /**
      * The repository for LPVSLicense entities, allowing database interactions for licenses.
      */
-    @Autowired private LPVSLicenseRepository lpvsLicenseRepository;
+    @Autowired
+    private LPVSLicenseRepository lpvsLicenseRepository;
 
     /**
      * Flag indicating whether the application is in debug mode.
@@ -61,10 +61,7 @@ public class LPVSScanossDetectService implements LPVSScanService {
      * @param lpvsLicenseRepository The repository for LPVSLicense entities.
      */
     @Autowired
-    public LPVSScanossDetectService(
-            @Value("${debug:false}") Boolean debug,
-            LPVSLicenseService licenseService,
-            LPVSLicenseRepository lpvsLicenseRepository) {
+    public LPVSScanossDetectService(@Value("${debug:false}") Boolean debug, LPVSLicenseService licenseService, LPVSLicenseRepository lpvsLicenseRepository) {
         this.debug = debug;
         this.licenseService = licenseService;
         this.lpvsLicenseRepository = lpvsLicenseRepository;
@@ -78,63 +75,7 @@ public class LPVSScanossDetectService implements LPVSScanService {
      * @throws Exception If an error occurs during the scanning process.
      */
     public void runScan(LPVSQueue webhookConfig, String path) throws Exception {
-        log.debug("Starting Scanoss scanning");
-        Process process = null;
-        try {
-            File resultsDir = new File(getScanResultsDirectoryPath(webhookConfig));
-            if (resultsDir.mkdirs()) {
-                log.debug(
-                        "Scan result directory has been created: " + resultsDir.getAbsolutePath());
-            } else if (resultsDir.isDirectory()) {
-                log.debug(
-                        "Scan result directory already been created: "
-                                + resultsDir.getAbsolutePath());
-            } else {
-                log.error("Directory %s could not be created." + resultsDir.getAbsolutePath());
-            }
-
-            ProcessBuilder processBuilder =
-                    new ProcessBuilder(
-                            "scanoss-py",
-                            "scan",
-                            debug ? "-t" : "-q",
-                            "--no-wfp-output",
-                            "--all-extensions",
-                            "-o",
-                            getScanResultsJsonFilePath(webhookConfig),
-                            path);
-
-            process = processBuilder.inheritIO().start();
-
-            int status = process.waitFor();
-
-            if (status == 1) {
-                log.error("Scanoss scanner terminated with non-zero code. Terminating.");
-                BufferedReader output = null;
-                try {
-                    output =
-                            LPVSPayloadUtil.createBufferReader(
-                                    LPVSPayloadUtil.createInputStreamReader(
-                                            process.getErrorStream()));
-                    String line = output.readLine();
-                    if (line != null) {
-                        log.error(line);
-                    }
-                    throw new Exception(
-                            "Scanoss scanner terminated with non-zero code. Terminating.");
-                } finally {
-                    if (output != null) output.close();
-                }
-            }
-        } catch (IOException | InterruptedException ex) {
-            log.error("Scanoss scanner terminated with non-zero code. Terminating.");
-            throw ex;
-        } finally {
-            if (process != null) {
-                process.destroy();
-            }
-        }
-        log.debug("Scanoss scan done");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -145,42 +86,7 @@ public class LPVSScanossDetectService implements LPVSScanService {
      */
     @SuppressFBWarnings("UWF_UNWRITTEN_FIELD")
     public List<LPVSFile> checkLicenses(LPVSQueue webhookConfig) {
-        List<LPVSFile> detectedFiles = new ArrayList<>();
-        try {
-            Reader reader = getReader(webhookConfig);
-
-            // convert JSON file to map
-            Map<String, ArrayList<Object>> map =
-                    new Gson()
-                            .fromJson(
-                                    reader,
-                                    new TypeToken<Map<String, ArrayList<Object>>>() {}.getType());
-            if (null == map) {
-                log.error("Error parsing Json File");
-                return detectedFiles;
-            }
-
-            // parse map entries
-            long ind = 0L;
-            for (Map.Entry<String, ArrayList<Object>> entry : map.entrySet()) {
-                LPVSFile file = new LPVSFile();
-                file.setId(ind++);
-                file.setFilePath(entry.getKey().toString());
-
-                String content = buildContent(entry);
-                ScanossJsonStructure object = getScanossJsonStructure(content, file);
-                Set<LPVSLicense> licenses = buildLicenseSet(object);
-                file.setLicenses(new HashSet<>(licenses));
-                if (!file.getLicenses().isEmpty()) detectedFiles.add(file);
-            }
-
-            // close reader
-            reader.close();
-        } catch (IOException | IllegalArgumentException ex) {
-            log.error("Error while processing Webhook ID = " + webhookConfig.getId());
-            log.error(ex.getMessage());
-        }
-        return detectedFiles;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -193,15 +99,12 @@ public class LPVSScanossDetectService implements LPVSScanService {
         if (object.licenses == null) {
             return new HashSet<>();
         }
-
         Set<LPVSLicense> licenses = new HashSet<>();
         for (ScanossJsonStructure.ScanossLicense license : object.licenses) {
             // Check detected licenses
-            LPVSLicense lic =
-                    licenseService.getLicenseBySpdxIdAndName(license.name, Optional.empty());
+            LPVSLicense lic = licenseService.getLicenseBySpdxIdAndName(license.name, Optional.empty());
             lic.setChecklistUrl(license.checklist_url);
             licenses.add(lic);
-
             // Check for the license conflicts if the property
             // "license_conflict=scanner"
             if (licenseService.licenseConflictsSource.equalsIgnoreCase("scanner")) {
@@ -224,16 +127,26 @@ public class LPVSScanossDetectService implements LPVSScanService {
      */
     private ScanossJsonStructure getScanossJsonStructure(String content, LPVSFile file) {
         ScanossJsonStructure object = new Gson().fromJson(content, ScanossJsonStructure.class);
-        if (object.id != null) file.setSnippetType(object.id);
-        if (object.matched != null) file.setSnippetMatch(object.matched);
-        if (object.lines != null) file.setMatchedLines(object.lines);
-        if (object.file != null) file.setComponentFilePath(object.file);
-        if (object.file_url != null) file.setComponentFileUrl(object.file_url);
-        if (object.component != null) file.setComponentName(object.component);
-        if (object.oss_lines != null) file.setComponentLines(object.oss_lines);
-        if (object.url != null) file.setComponentUrl(object.url);
-        if (object.version != null) file.setComponentVersion(object.version);
-        if (object.vendor != null) file.setComponentVendor(object.vendor);
+        if (object.id != null)
+            file.setSnippetType(object.id);
+        if (object.matched != null)
+            file.setSnippetMatch(object.matched);
+        if (object.lines != null)
+            file.setMatchedLines(object.lines);
+        if (object.file != null)
+            file.setComponentFilePath(object.file);
+        if (object.file_url != null)
+            file.setComponentFileUrl(object.file_url);
+        if (object.component != null)
+            file.setComponentName(object.component);
+        if (object.oss_lines != null)
+            file.setComponentLines(object.oss_lines);
+        if (object.url != null)
+            file.setComponentUrl(object.url);
+        if (object.version != null)
+            file.setComponentVersion(object.version);
+        if (object.vendor != null)
+            file.setComponentVendor(object.vendor);
         return object;
     }
 
@@ -245,8 +158,7 @@ public class LPVSScanossDetectService implements LPVSScanService {
      * @throws IOException If an error occurs while creating the BufferedReader object.
      */
     private static Reader getReader(LPVSQueue webhookConfig) throws IOException {
-        return Files.newBufferedReader(
-                Paths.get(LPVSFileUtil.getScanResultsJsonFilePath(webhookConfig)));
+        return Files.newBufferedReader(Paths.get(LPVSFileUtil.getScanResultsJsonFilePath(webhookConfig)));
     }
 
     /**
@@ -256,26 +168,7 @@ public class LPVSScanossDetectService implements LPVSScanService {
      * @return The constructed content string.
      */
     private static String buildContent(Map.Entry<String, ArrayList<Object>> entry) {
-        String content =
-                entry.getValue()
-                        .toString()
-                        .replaceAll("=\\[", "\" : [")
-                        .replaceAll("=", "\" : \"")
-                        .replaceAll("\\}, \\{", "\"},{")
-                        .replaceAll("\\}\\],", "\"}],")
-                        .replaceAll("\\{", "{\"")
-                        .replaceAll(", ", "\", \"")
-                        .replaceAll("\\]\"", "]")
-                        .replaceAll("}\",", "\"},")
-                        .replaceAll(": \\[", ": [\"")
-                        .replaceAll("],", "\"],")
-                        .replaceAll("\"\\{\"", "{\"")
-                        .replaceAll("\"}\"]", "\"}]")
-                        .replaceAll("\\[\"\"\\]", "[]")
-                        .replaceAll(
-                                "incompatible_with\" : (\".*?\"), \"name",
-                                "incompatible_with\" : \\[$1\\], \"name")
-                        .replaceAll("\\{\"\"\\}", "\"\"");
+        String content = entry.getValue().toString().replaceAll("=\\[", "\" : [").replaceAll("=", "\" : \"").replaceAll("\\}, \\{", "\"},{").replaceAll("\\}\\],", "\"}],").replaceAll("\\{", "{\"").replaceAll(", ", "\", \"").replaceAll("\\]\"", "]").replaceAll("}\",", "\"},").replaceAll(": \\[", ": [\"").replaceAll("],", "\"],").replaceAll("\"\\{\"", "{\"").replaceAll("\"}\"]", "\"}]").replaceAll("\\[\"\"\\]", "[]").replaceAll("incompatible_with\" : (\".*?\"), \"name", "incompatible_with\" : \\[$1\\], \"name").replaceAll("\\{\"\"\\}", "\"\"");
         content = content.substring(1, content.length() - 1);
         if (content.endsWith("}")) {
             content = content.substring(0, content.length() - 1) + "\"}";
@@ -286,25 +179,37 @@ public class LPVSScanossDetectService implements LPVSScanService {
     /**
      * Represents the JSON structure of Scanoss scan results.
      */
-    @SuppressFBWarnings(
-            value = {"UUF_UNUSED_FIELD", "SIC_INNER_SHOULD_BE_STATIC"},
-            justification = "Parser class for Json deserialization")
+    @SuppressFBWarnings(value = { "UUF_UNUSED_FIELD", "SIC_INNER_SHOULD_BE_STATIC" }, justification = "Parser class for Json deserialization")
     private class ScanossJsonStructure {
+
         private String component;
+
         private String file;
+
         private String file_url;
+
         private String id;
+
         private ArrayList<ScanossLicense> licenses;
+
         private String lines;
+
         private String matched;
+
         private String oss_lines;
+
         private String url;
+
         private String vendor;
+
         private String version;
 
         private class ScanossLicense {
+
             private String checklist_url;
+
             private ArrayList<String> incompatible_with;
+
             private String name;
         }
     }

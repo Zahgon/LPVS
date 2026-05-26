@@ -10,7 +10,6 @@ import com.lpvs.entity.*;
 import com.lpvs.repository.LPVSLicenseConflictRepository;
 import com.lpvs.repository.LPVSLicenseRepository;
 import com.lpvs.util.LPVSExitHandler;
-
 import com.lpvs.util.LPVSPayloadUtil;
 import io.micrometer.common.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.PostConstruct;
-
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -90,12 +88,14 @@ public class LPVSLicenseService {
     /**
      * Repository for accessing and managing LPVSLicense entities in the database.
      */
-    @Autowired private LPVSLicenseRepository lpvsLicenseRepository;
+    @Autowired
+    private LPVSLicenseRepository lpvsLicenseRepository;
 
     /**
      * Repository for accessing and managing LPVSLicenseConflict entities in the database.
      */
-    @Autowired private LPVSLicenseConflictRepository lpvsLicenseConflictRepository;
+    @Autowired
+    private LPVSLicenseConflictRepository lpvsLicenseConflictRepository;
 
     /**
      * Constructs an instance of LPVSLicenseService with the specified license conflicts source and exit handler.
@@ -104,15 +104,7 @@ public class LPVSLicenseService {
      * @param exitHandler            Handler for exiting the application.
      */
     @Autowired
-    public LPVSLicenseService(
-            @Value(
-                            "${"
-                                    + LICENSE_CONFLICT_SOURCE_PROP_NAME
-                                    + ":"
-                                    + LICENSE_CONFLICT_SOURCE_DEFAULT
-                                    + "}")
-                    String licenseConflictsSource,
-            LPVSExitHandler exitHandler) {
+    public LPVSLicenseService(@Value("${" + LICENSE_CONFLICT_SOURCE_PROP_NAME + ":" + LICENSE_CONFLICT_SOURCE_DEFAULT + "}") String licenseConflictsSource, LPVSExitHandler exitHandler) {
         this.licenseConflictsSource = licenseConflictsSource;
         this.exitHandler = exitHandler;
         this.osoriConnection = new OsoriConnection();
@@ -124,10 +116,7 @@ public class LPVSLicenseService {
     private void loadLicenseConflicts() {
         List<LPVSLicenseConflict> conflicts = lpvsLicenseConflictRepository.findAll();
         for (LPVSLicenseConflict conflict : conflicts) {
-            LPVSConflict<String, String> conf =
-                    new LPVSConflict<>(
-                            conflict.getConflictLicense().getSpdxId(),
-                            conflict.getRepositoryLicense().getSpdxId());
+            LPVSConflict<String, String> conf = new LPVSConflict<>(conflict.getConflictLicense().getSpdxId(), conflict.getRepositoryLicense().getSpdxId());
             if (!licenseConflicts.contains(conf)) {
                 licenseConflicts.add(conf);
             }
@@ -139,21 +128,9 @@ public class LPVSLicenseService {
      */
     @PostConstruct
     private void init() {
-        licenseConflictsSource =
-                (licenseConflictsSource == null
-                                        || licenseConflictsSource.equals(
-                                                LICENSE_CONFLICT_SOURCE_DEFAULT))
-                                && System.getenv(LICENSE_CONFLICT_SOURCE_ENV_VAR_NAME) != null
-                                && !System.getenv(LICENSE_CONFLICT_SOURCE_ENV_VAR_NAME).isEmpty()
-                        ? System.getenv(LICENSE_CONFLICT_SOURCE_ENV_VAR_NAME)
-                        : licenseConflictsSource;
-
+        licenseConflictsSource = (licenseConflictsSource == null || licenseConflictsSource.equals(LICENSE_CONFLICT_SOURCE_DEFAULT)) && System.getenv(LICENSE_CONFLICT_SOURCE_ENV_VAR_NAME) != null && !System.getenv(LICENSE_CONFLICT_SOURCE_ENV_VAR_NAME).isEmpty() ? System.getenv(LICENSE_CONFLICT_SOURCE_ENV_VAR_NAME) : licenseConflictsSource;
         if (licenseConflictsSource == null || licenseConflictsSource.isEmpty()) {
-            log.error(
-                    LICENSE_CONFLICT_SOURCE_ENV_VAR_NAME
-                            + "("
-                            + LICENSE_CONFLICT_SOURCE_PROP_NAME
-                            + ") is not set");
+            log.error(LICENSE_CONFLICT_SOURCE_ENV_VAR_NAME + "(" + LICENSE_CONFLICT_SOURCE_PROP_NAME + ") is not set");
             exitHandler.exit(-1);
         } else {
             try {
@@ -161,19 +138,13 @@ public class LPVSLicenseService {
                 licenses = lpvsLicenseRepository.findAll();
                 // print info
                 log.info("LICENSES: loaded " + licenses.size() + " licenses from DB.");
-
                 // 2. Load license conflicts
                 licenseConflicts = new ArrayList<>();
-
                 if (licenseConflictsSource.equalsIgnoreCase("db")) {
                     loadLicenseConflicts();
                     // print info
-                    log.info(
-                            "LICENSE CONFLICTS: loaded "
-                                    + licenseConflicts.size()
-                                    + " license conflicts from DB.");
+                    log.info("LICENSE CONFLICTS: loaded " + licenseConflicts.size() + " license conflicts from DB.");
                 }
-
             } catch (Exception ex) {
                 log.warn("LICENSES and LICENSE CONFLICTS are not loaded.");
                 log.error(ex.getMessage());
@@ -188,13 +159,7 @@ public class LPVSLicenseService {
      * licenses list in case of single scan triggered and used in memory database.
      */
     public void reloadFromTables() {
-        if (licenses.isEmpty()) {
-            licenses = lpvsLicenseRepository.findAll();
-            log.info("RELOADED " + licenses.size() + " licenses from DB.");
-
-            loadLicenseConflicts();
-            log.info("RELOADED " + licenseConflicts.size() + " license conflicts from DB.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -204,12 +169,7 @@ public class LPVSLicenseService {
      * @return LPVSLicense object if found, otherwise null.
      */
     protected LPVSLicense findLicenseBySPDX(String name) {
-        for (LPVSLicense license : licenses) {
-            if (license.getSpdxId().equalsIgnoreCase(name)) {
-                return license;
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -218,9 +178,7 @@ public class LPVSLicenseService {
      * @param license The license to add.
      */
     protected void addLicenseToList(LPVSLicense license) {
-        if (!licenses.contains(license)) {
-            licenses.add(license);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -230,20 +188,7 @@ public class LPVSLicenseService {
      * @return LPVSLicense object if found, otherwise null.
      */
     protected LPVSLicense findLicenseByName(String name) {
-        for (LPVSLicense license : licenses) {
-            if (license.getLicenseName().equalsIgnoreCase(name)) {
-                return license;
-            }
-            if (!StringUtils.isBlank(license.getAlternativeNames())) {
-                String[] names = license.getAlternativeNames().split(",");
-                for (String n : names) {
-                    if (n.trim().equalsIgnoreCase(name)) {
-                        return license;
-                    }
-                }
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -252,27 +197,8 @@ public class LPVSLicenseService {
      * @param licenseName The license name to use if the license is not found in the database
      * @return The license object that was found or created
      */
-    public LPVSLicense getLicenseBySpdxIdAndName(
-            String licenseSpdxId, Optional<String> licenseName) {
-        String licName = licenseName.orElse(licenseSpdxId);
-        // Check if the license exists in the database
-        LPVSLicense lic = findLicense(licenseSpdxId, licName);
-        // If not found, check OSORI DB and create a new license
-        if (lic == null) {
-            lic = findLicenseInOsoriDB(licenseSpdxId);
-            // If not found, create new license with default field values
-            if (lic == null) {
-                lic = new LPVSLicense();
-                lic.setSpdxId(licenseSpdxId);
-                lic.setLicenseName(licName);
-                lic.setAccess("UNREVIEWED");
-            }
-            // Save new license
-            lic = lpvsLicenseRepository.saveAndFlush(lic);
-            // Add license to the license list
-            addLicenseToList(lic);
-        }
-        return lic;
+    public LPVSLicense getLicenseBySpdxIdAndName(String licenseSpdxId, Optional<String> licenseName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -282,40 +208,7 @@ public class LPVSLicenseService {
      * @return The LPVSLicense object if the license is found in the OSORI database, otherwise null.
      */
     public LPVSLicense findLicenseInOsoriDB(String licenseSpdxId) {
-        // Check if the OSORI database URL is valid
-        if (osoriDbUrl == null || osoriDbUrl.trim().isEmpty()) {
-            return null;
-        }
-        // Try to find the license in the OSORI database
-        try {
-            HttpURLConnection connection =
-                    osoriConnection.createConnection(osoriDbUrl, licenseSpdxId, internalMode);
-            connection.setRequestMethod("GET");
-            connection.connect();
-
-            // Check if the HTTP response code is 200 (OK)
-            if (connection.getResponseCode() != 200) {
-                throw new Exception(
-                        "HTTP error code ("
-                                + connection.getResponseCode()
-                                + "): "
-                                + connection.getResponseMessage());
-            }
-
-            // Convert the response InputStream to a string
-            String response =
-                    LPVSPayloadUtil.convertInputStreamToString(connection.getInputStream());
-            // If the license is found, create a new LPVSLicense object with the field values from
-            // the OSORI database
-            if (internalMode) {
-                return LPVSPayloadUtil.convertOsoriDbResponseToLicenseAlternative(response);
-            } else {
-                return LPVSPayloadUtil.convertOsoriDbResponseToLicense(response);
-            }
-        } catch (Exception e) {
-            log.error("Error connecting OSORI DB: " + e.getMessage());
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -327,13 +220,7 @@ public class LPVSLicenseService {
      * @return The LPVSLicense object if the license is found, otherwise null.
      */
     public LPVSLicense findLicense(String licenseSpdxId, String licenseName) {
-        // check by license SPDX ID
-        LPVSLicense lic = findLicenseBySPDX(licenseSpdxId);
-        if (null == lic) {
-            // check by license name and alternative names
-            lic = findLicenseByName(licenseName);
-        }
-        return lic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -343,10 +230,7 @@ public class LPVSLicenseService {
      * @param license2 The second license in conflict.
      */
     public void addLicenseConflict(String license1, String license2) {
-        LPVSConflict<String, String> conf = new LPVSConflict<>(license1, license2);
-        if (!licenseConflicts.contains(conf)) {
-            licenseConflicts.add(conf);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -356,66 +240,8 @@ public class LPVSLicenseService {
      * @param scanResults    List of scanned files.
      * @return List of license conflicts found.
      */
-    public List<LPVSConflict<String, String>> findConflicts(
-            LPVSQueue webhookConfig, List<LPVSFile> scanResults) {
-        List<LPVSConflict<String, String>> foundConflicts = new ArrayList<>();
-
-        if (scanResults.isEmpty() || licenseConflicts.isEmpty()) {
-            return foundConflicts;
-        }
-
-        // 0. Extract the set of detected licenses from scan results
-        List<String> detectedLicenses = new ArrayList<>();
-        for (LPVSFile result : scanResults) {
-            for (LPVSLicense license : result.getLicenses()) {
-                detectedLicenses.add(license.getSpdxId());
-            }
-        }
-        // leave license SPDX IDs without repetitions
-        Set<String> detectedLicensesUnique = new HashSet<>(detectedLicenses);
-
-        // 1. Check conflict between repository license and detected licenses
-        String repositoryLicense = webhookConfig.getRepositoryLicense();
-
-        if (repositoryLicense != null) {
-            LPVSLicense repoLicense =
-                    lpvsLicenseRepository.findFirstBySpdxIdOrderByLicenseIdDesc(repositoryLicense);
-            if (repoLicense == null) {
-                repoLicense =
-                        lpvsLicenseRepository.searchByAlternativeLicenseNames(repositoryLicense);
-            }
-
-            if (repoLicense != null) {
-                repositoryLicense = repoLicense.getSpdxId();
-            }
-
-            for (String detectedLicenseUnique : detectedLicensesUnique) {
-                for (LPVSConflict<String, String> licenseConflict : licenseConflicts) {
-                    LPVSConflict<String, String> possibleConflict =
-                            new LPVSConflict<>(detectedLicenseUnique, repositoryLicense);
-                    if (licenseConflict.equals(possibleConflict)) {
-                        foundConflicts.add(possibleConflict);
-                    }
-                }
-            }
-        }
-
-        // 2. Check conflict between detected licenses
-        for (int i = 0; i < detectedLicensesUnique.size(); i++) {
-            for (int j = i + 1; j < detectedLicensesUnique.size(); j++) {
-                for (LPVSConflict<String, String> licenseConflict : licenseConflicts) {
-                    LPVSConflict<String, String> possibleConflict =
-                            new LPVSConflict<>(
-                                    (String) detectedLicensesUnique.toArray()[i],
-                                    (String) detectedLicensesUnique.toArray()[j]);
-                    if (licenseConflict.equals(possibleConflict)) {
-                        foundConflicts.add(possibleConflict);
-                    }
-                }
-            }
-        }
-
-        return foundConflicts;
+    public List<LPVSConflict<String, String>> findConflicts(LPVSQueue webhookConfig, List<LPVSFile> scanResults) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -431,20 +257,8 @@ public class LPVSLicenseService {
          * @param internalMode   Flag indicating whether to use internal or external API format.
          * @return A HttpURLConnection object representing the connection to the OSORI database.
          */
-        public HttpURLConnection createConnection(
-                String osoriDbUrl, String licenseSpdxId, boolean internalMode) throws IOException {
-            String apiUrl;
-            if (internalMode) {
-                apiUrl = osoriDbUrl + "/api/v1/licenses/" + licenseSpdxId;
-            } else {
-                apiUrl =
-                        osoriDbUrl
-                                + "/api/v1/user/licenses/spdx_identifier?searchWord="
-                                + URLEncoder.encode(licenseSpdxId, "UTF-8");
-            }
-
-            URL url = new URL(apiUrl);
-            return (HttpURLConnection) url.openConnection();
+        public HttpURLConnection createConnection(String osoriDbUrl, String licenseSpdxId, boolean internalMode) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

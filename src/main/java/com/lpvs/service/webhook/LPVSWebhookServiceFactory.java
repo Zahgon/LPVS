@@ -15,7 +15,6 @@ import com.lpvs.service.scan.LPVSDetectService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
 import java.lang.reflect.Constructor;
 
 /**
@@ -27,32 +26,38 @@ public class LPVSWebhookServiceFactory {
     /**
      * Service for interacting with GitHub.
      */
-    @Autowired private LPVSGitHubService gitHubService;
+    @Autowired
+    private LPVSGitHubService gitHubService;
 
     /**
      * Service for detecting licenses in scanned files.
      */
-    @Autowired private LPVSDetectService detectService;
+    @Autowired
+    private LPVSDetectService detectService;
 
     /**
      * Service for managing licenses and license conflicts.
      */
-    @Autowired private LPVSLicenseService licenseService;
+    @Autowired
+    private LPVSLicenseService licenseService;
 
     /**
      * Repository for storing LPVSPullRequest entities.
      */
-    @Autowired private LPVSPullRequestRepository lpvsPullRequestRepository;
+    @Autowired
+    private LPVSPullRequestRepository lpvsPullRequestRepository;
 
     /**
      * Service for interacting with internal webhook.
      */
-    @Autowired private LPVSQueueService queueService;
+    @Autowired
+    private LPVSQueueService queueService;
 
     /**
      * Repository for storing LPVSQueue entities.
      */
-    @Autowired private LPVSQueueRepository queueRepository;
+    @Autowired
+    private LPVSQueueRepository queueRepository;
 
     /**
      * Maximum attempts for processing LPVSQueue elements.
@@ -69,34 +74,6 @@ public class LPVSWebhookServiceFactory {
      *                                  the creation process.
      */
     public LPVSWebhookService createWebhookService(boolean isInternal) {
-        try {
-            Class<?> serviceClass =
-                    Class.forName(
-                            "com.lpvs."
-                                    + (isInternal ? "internal." : "")
-                                    + "service.webhook.LPVSWebhook"
-                                    + (isInternal ? "Internal" : "")
-                                    + "ServiceImpl");
-            Constructor<?> constructor =
-                    serviceClass.getDeclaredConstructor(
-                            LPVSDetectService.class,
-                            LPVSLicenseService.class,
-                            LPVSGitHubService.class,
-                            LPVSQueueService.class,
-                            LPVSQueueRepository.class,
-                            LPVSPullRequestRepository.class,
-                            int.class);
-            return (LPVSWebhookService)
-                    constructor.newInstance(
-                            detectService,
-                            licenseService,
-                            gitHubService,
-                            queueService,
-                            queueRepository,
-                            lpvsPullRequestRepository,
-                            maxAttempts);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Error creating webhook service", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -23,7 +23,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
-
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -66,11 +65,17 @@ public class LPVSReportBuilder {
     private String lpvsVersion;
 
     private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
     private final String permitted = "PERMITTED";
+
     private final String restricted = "RESTRICTED";
+
     private final String prohibited = "PROHIBITED";
+
     private final String unreviewed = "UNREVIEWED";
+
     private final String boldStart = "\033[1m";
+
     private final String boldEnd = "\033[0m";
 
     /**
@@ -80,10 +85,12 @@ public class LPVSReportBuilder {
      */
     @AllArgsConstructor
     private static class GroupInfo<T> {
+
         /**
          * The number of elements in the group.
          */
-        @Getter private long count;
+        @Getter
+        private long count;
 
         /**
          * The elements in the group.
@@ -101,51 +108,8 @@ public class LPVSReportBuilder {
      * @param vcs the string representation of the version control system
      * @return the HTML code of the generated report
      */
-    public String generateHtmlReportSingleScan(
-            String path,
-            List<LPVSFile> scanResults,
-            List<LPVSConflict<String, String>> conflicts,
-            LPVSQueue webhookConfig,
-            LPVSVcs vcs) {
-        Context context = new Context();
-        String date = sdf.format(new Date());
-
-        context.setVariable("title", "Report-LPVS-" + date);
-        context.setVariable("scanDate", date);
-        context.setVariable("codeLocation", path);
-        context.setVariable("usedScanner", scannerType);
-        context.setVariable("lpvsVersion", lpvsVersion);
-
-        Map<String, GroupInfo<?>> detectedLicenseInfo =
-                groupScanResultsForLicenseTable(scanResults);
-
-        long prohibitedLicenses = getDetectedLicenseCountByType(detectedLicenseInfo, prohibited);
-        long restrictedLicenses = getDetectedLicenseCountByType(detectedLicenseInfo, restricted);
-        long unreviewedLicenses = getDetectedLicenseCountByType(detectedLicenseInfo, unreviewed);
-        long licenseDetected = prohibitedLicenses + restrictedLicenses + unreviewedLicenses;
-
-        context.setVariable("licenseDetected", licenseDetected);
-        context.setVariable("prohibitedLicenses", prohibitedLicenses);
-        context.setVariable("restrictedLicenses", restrictedLicenses);
-        context.setVariable("unreviewedLicenses", unreviewedLicenses);
-
-        if (scanResults != null && !scanResults.isEmpty()) {
-            context.setVariable(
-                    "licenseTable",
-                    generateLicenseTableHTML(detectedLicenseInfo, webhookConfig, vcs));
-        } else {
-            context.setVariable("licenseTable", null);
-        }
-
-        if (conflicts != null && !conflicts.isEmpty()) {
-            context.setVariable("licenseConflicts", conflicts.size());
-            context.setVariable("conflictTable", generateLicenseConflictsTableHTML(conflicts));
-        } else {
-            context.setVariable("licenseConflicts", 0);
-            context.setVariable("conflictTable", null);
-        }
-
-        return templateEngine.process("report_single_scan", context);
+    public String generateHtmlReportSingleScan(String path, List<LPVSFile> scanResults, List<LPVSConflict<String, String>> conflicts, LPVSQueue webhookConfig, LPVSVcs vcs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -156,75 +120,8 @@ public class LPVSReportBuilder {
      * @param conflicts a list of license conflicts found during the scan
      * @return A string containing scan results in command line friendly format.
      */
-    public String generateCommandLineComment(
-            String path, List<LPVSFile> scanResults, List<LPVSConflict<String, String>> conflicts) {
-        StringBuilder commentBuilder = new StringBuilder();
-        String date = sdf.format(new Date());
-        commentBuilder.append("\n");
-        commentBuilder.append(boldStart + "Scan date: " + boldEnd + date + "\n");
-        commentBuilder.append(boldStart + "Source code location: " + boldEnd + path + "\n");
-        commentBuilder.append(boldStart + "Used scanner: " + boldEnd + scannerType + "\n");
-        commentBuilder.append(boldStart + "Version of LPVS: " + boldEnd + lpvsVersion + "\n\n");
-
-        commentBuilder.append(boldStart + "Detected Licenses" + boldEnd + "\n\n");
-
-        Map<String, GroupInfo<?>> detectedLicenseInfo =
-                groupScanResultsForLicenseTable(scanResults);
-        long prohibitedLicenses = getDetectedLicenseCountByType(detectedLicenseInfo, prohibited);
-        long restrictedLicenses = getDetectedLicenseCountByType(detectedLicenseInfo, restricted);
-        long unreviewedLicenses = getDetectedLicenseCountByType(detectedLicenseInfo, unreviewed);
-        long licenseDetected = prohibitedLicenses + restrictedLicenses + unreviewedLicenses;
-
-        if (licenseDetected > 0) {
-            commentBuilder.append("Potential license issues detected: " + licenseDetected + "\n");
-            if (prohibitedLicenses > 0) {
-                commentBuilder.append(" - Prohibited license(s): " + prohibitedLicenses + "\n");
-            }
-            if (restrictedLicenses > 0) {
-                commentBuilder.append(" - Restricted license(s): " + restrictedLicenses + "\n");
-            }
-            if (unreviewedLicenses > 0) {
-                commentBuilder.append(" - Unreviewed license(s): " + unreviewedLicenses + "\n");
-            }
-        } else {
-            commentBuilder.append("No license problems detected.\n");
-        }
-
-        if (scanResults != null && !scanResults.isEmpty()) {
-            commentBuilder.append("\n");
-            for (LPVSFile file : scanResults) {
-                commentBuilder.append(boldStart + "File: " + boldEnd);
-                commentBuilder.append(file.getFilePath());
-                commentBuilder.append("\n");
-                commentBuilder.append(boldStart + "License(s): " + boldEnd);
-                commentBuilder.append(file.convertLicensesToString(null));
-                commentBuilder.append(boldStart + "Component: " + boldEnd);
-                commentBuilder.append(file.getComponentName());
-                commentBuilder.append(" (");
-                commentBuilder.append(file.getComponentFilePath());
-                commentBuilder.append(")\n");
-                commentBuilder.append(boldStart + "Matched Lines: " + boldEnd);
-                commentBuilder.append(file.getMatchedLines());
-                commentBuilder.append("\n");
-                commentBuilder.append(boldStart + "Snippet Match: " + boldEnd);
-                commentBuilder.append(file.getSnippetMatch());
-                commentBuilder.append("\n\n");
-            }
-        }
-
-        commentBuilder.append("\n");
-        commentBuilder.append(boldStart + "Detected License Conflicts" + boldEnd + "\n\n");
-        if (conflicts != null && !conflicts.isEmpty()) {
-            commentBuilder.append(
-                    "Potential license conflict(s) detected: " + conflicts.size() + "\n");
-            for (LPVSConflict<String, String> conflict : conflicts) {
-                commentBuilder.append(" - " + conflict.getL1() + " and " + conflict.getL2() + "\n");
-            }
-        } else {
-            commentBuilder.append("No license conflicts detected.\n");
-        }
-
-        return commentBuilder.toString();
+    public String generateCommandLineComment(String path, List<LPVSFile> scanResults, List<LPVSConflict<String, String>> conflicts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -234,14 +131,7 @@ public class LPVSReportBuilder {
      * @param filePath      The path to expected html report file.
      */
     public static void saveHTMLToFile(String htmlContent, String filePath) {
-        File file = new File(filePath);
-        try (BufferedWriter writer =
-                new BufferedWriter(new FileWriter(file, StandardCharsets.UTF_8))) {
-            writer.write(htmlContent);
-            log.info("LPVS report saved to: " + filePath);
-        } catch (IOException ex) {
-            log.error("Error during saving HTML report: " + ex.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -251,23 +141,7 @@ public class LPVSReportBuilder {
      * @param filePath      The path to expected pdf report file.
      */
     public static void generatePdfFromHtml(String htmlContent, String filePath) {
-        String report =
-                htmlContent
-                        .replaceAll(" class=\"panel\"", "")
-                        .replaceAll("<script>[\\s\\S]*?</script>", "")
-                        .replaceAll("<button.*</button>", "")
-                        .replaceAll("body [\\s\\S]*?}", "");
-        try (FileOutputStream os = new FileOutputStream(filePath)) {
-            PdfRendererBuilder builder = new PdfRendererBuilder();
-            builder.withHtmlContent(report, new File(filePath).toURI().toString())
-                    // Size for the standard A4 landscape page
-                    .useDefaultPageSize(11.7f, 8.3f, BaseRendererBuilder.PageSizeUnits.INCHES)
-                    .toStream(os)
-                    .run();
-            log.info("LPVS report saved to: " + filePath);
-        } catch (IOException ex) {
-            log.error("Error during saving PDF report: " + ex.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -279,60 +153,8 @@ public class LPVSReportBuilder {
      * @param vcs the string representation of the version control system
      * @return the code of the generated VCS comment
      */
-    public String generatePullRequestComment(
-            List<LPVSFile> scanResults,
-            List<LPVSConflict<String, String>> conflicts,
-            LPVSQueue webhookConfig,
-            LPVSVcs vcs) {
-
-        StringBuilder commitCommentBuilder = new StringBuilder();
-        commitCommentBuilder.append("**Detected Licenses:**\n\n");
-
-        Map<String, GroupInfo<?>> detectedLicenseInfo =
-                groupScanResultsForLicenseTable(scanResults);
-        long prohibitedLicenses = getDetectedLicenseCountByType(detectedLicenseInfo, prohibited);
-        long restrictedLicenses = getDetectedLicenseCountByType(detectedLicenseInfo, restricted);
-        long unreviewedLicenses = getDetectedLicenseCountByType(detectedLicenseInfo, unreviewed);
-        long licenseDetected = prohibitedLicenses + restrictedLicenses + unreviewedLicenses;
-
-        if (licenseDetected > 0) {
-            commitCommentBuilder.append("Potential license issues detected:\n");
-            if (prohibitedLicenses > 0) {
-                commitCommentBuilder.append(
-                        " - Prohibited license(s): " + prohibitedLicenses + "\n");
-            }
-            if (restrictedLicenses > 0) {
-                commitCommentBuilder.append(
-                        " - Restricted license(s): " + restrictedLicenses + "\n");
-            }
-            if (unreviewedLicenses > 0) {
-                commitCommentBuilder.append(
-                        " - Unreviewed license(s): " + unreviewedLicenses + "\n");
-            }
-        } else {
-            commitCommentBuilder.append("No license problems detected.\n");
-        }
-        if (scanResults != null && !scanResults.isEmpty()) {
-            commitCommentBuilder
-                    .append("\n")
-                    .append(generateLicenseTable(detectedLicenseInfo, webhookConfig, vcs))
-                    .append("\n");
-        }
-        commitCommentBuilder.append("\n");
-        commitCommentBuilder.append("**Detected License Conflicts:**\n\n");
-        if (conflicts != null && !conflicts.isEmpty()) {
-            commitCommentBuilder.append(
-                    "Potential license conflict(s) detected: " + conflicts.size() + "\n");
-            commitCommentBuilder
-                    .append("\n")
-                    .append(generateLicenseConflictsTable(conflicts, vcs))
-                    .append("\n");
-        } else {
-            commitCommentBuilder.append("No license conflicts detected.\n");
-        }
-        commitCommentBuilder.append("\n");
-
-        return commitCommentBuilder.toString();
+    public String generatePullRequestComment(List<LPVSFile> scanResults, List<LPVSConflict<String, String>> conflicts, LPVSQueue webhookConfig, LPVSVcs vcs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -343,19 +165,9 @@ public class LPVSReportBuilder {
      * @param vcs the string representation of the version control system
      * @return the HTML code of the generated license table
      */
-    private String generateLicenseTable(
-            Map<String, GroupInfo<?>> detectedLicenseInfo, LPVSQueue webhookConfig, LPVSVcs vcs) {
+    private String generateLicenseTable(Map<String, GroupInfo<?>> detectedLicenseInfo, LPVSQueue webhookConfig, LPVSVcs vcs) {
         if (vcs != null && vcs.equals(LPVSVcs.GITHUB)) {
-            return "<details>"
-                    + "\n"
-                    + "<summary>"
-                    + "Detailed description of detected licenses"
-                    + "\n"
-                    + "</summary>"
-                    + "\n"
-                    + generateLicenseTableHTML(detectedLicenseInfo, webhookConfig, vcs)
-                    + "\n"
-                    + "</details>";
+            return "<details>" + "\n" + "<summary>" + "Detailed description of detected licenses" + "\n" + "</summary>" + "\n" + generateLicenseTableHTML(detectedLicenseInfo, webhookConfig, vcs) + "\n" + "</details>";
         }
         return generateLicenseTableMD(detectedLicenseInfo, webhookConfig, vcs);
     }
@@ -367,19 +179,9 @@ public class LPVSReportBuilder {
      * @param vcs the string representation of the version control system
      * @return the code of the generated license conflicts table
      */
-    private String generateLicenseConflictsTable(
-            List<LPVSConflict<String, String>> conflicts, LPVSVcs vcs) {
+    private String generateLicenseConflictsTable(List<LPVSConflict<String, String>> conflicts, LPVSVcs vcs) {
         if (vcs != null && vcs.equals(LPVSVcs.GITHUB)) {
-            return "<details>"
-                    + "\n"
-                    + "<summary>"
-                    + "Detailed description of detected license conflicts"
-                    + "\n"
-                    + "</summary>"
-                    + "\n"
-                    + generateLicenseConflictsTableHTML(conflicts)
-                    + "\n"
-                    + "</details>";
+            return "<details>" + "\n" + "<summary>" + "Detailed description of detected license conflicts" + "\n" + "</summary>" + "\n" + generateLicenseConflictsTableHTML(conflicts) + "\n" + "</details>";
         }
         return generateLicenseConflictsTableMD(conflicts);
     }
@@ -392,34 +194,17 @@ public class LPVSReportBuilder {
      * @param vcs the string representation of the version control system
      * @return the MD code of the generated license table
      */
-    private String generateLicenseTableMD(
-            Map<String, GroupInfo<?>> detectedLicenseInfo, LPVSQueue webhookConfig, LPVSVcs vcs) {
+    private String generateLicenseTableMD(Map<String, GroupInfo<?>> detectedLicenseInfo, LPVSQueue webhookConfig, LPVSVcs vcs) {
         StringBuilder mdBuilder = new StringBuilder();
-        mdBuilder
-                .append("|License Type / Explanation")
-                .append("|License SPDX ID")
-                .append("|Vendor / Component")
-                .append("|Repository File Path")
-                .append("|Component Version")
-                .append("|Component File Path")
-                .append("|Matched Lines")
-                .append("|Match Value|")
-                .append("\n")
-                .append("|-|-|-|-|-|-|-|-|")
-                .append("\n");
+        mdBuilder.append("|License Type / Explanation").append("|License SPDX ID").append("|Vendor / Component").append("|Repository File Path").append("|Component Version").append("|Component File Path").append("|Matched Lines").append("|Match Value|").append("\n").append("|-|-|-|-|-|-|-|-|").append("\n");
         // Prohibited licenses
-        addBlockOfTableForLicenseTypeMD(
-                mdBuilder, detectedLicenseInfo, prohibited, webhookConfig, vcs);
+        addBlockOfTableForLicenseTypeMD(mdBuilder, detectedLicenseInfo, prohibited, webhookConfig, vcs);
         // Restricted licenses
-        addBlockOfTableForLicenseTypeMD(
-                mdBuilder, detectedLicenseInfo, restricted, webhookConfig, vcs);
+        addBlockOfTableForLicenseTypeMD(mdBuilder, detectedLicenseInfo, restricted, webhookConfig, vcs);
         // Unreviewed licenses
-        addBlockOfTableForLicenseTypeMD(
-                mdBuilder, detectedLicenseInfo, unreviewed, webhookConfig, vcs);
+        addBlockOfTableForLicenseTypeMD(mdBuilder, detectedLicenseInfo, unreviewed, webhookConfig, vcs);
         // Permitted licenses
-        addBlockOfTableForLicenseTypeMD(
-                mdBuilder, detectedLicenseInfo, permitted, webhookConfig, vcs);
-
+        addBlockOfTableForLicenseTypeMD(mdBuilder, detectedLicenseInfo, permitted, webhookConfig, vcs);
         return mdBuilder.toString();
     }
 
@@ -431,23 +216,9 @@ public class LPVSReportBuilder {
      */
     private String generateLicenseConflictsTableMD(List<LPVSConflict<String, String>> conflicts) {
         StringBuilder mdBuilder = new StringBuilder();
-        mdBuilder
-                .append("|Conflict>")
-                .append("|Explanation|")
-                .append("\n")
-                .append("|-|-|")
-                .append("\n");
-
+        mdBuilder.append("|Conflict>").append("|Explanation|").append("\n").append("|-|-|").append("\n");
         for (LPVSConflict<String, String> conflict : conflicts) {
-            mdBuilder
-                    .append("|")
-                    .append(conflict.getL1())
-                    .append(" and ")
-                    .append(conflict.getL2())
-                    .append("|")
-                    .append(getExplanationForLicenseConflict(conflict.getL1(), conflict.getL2()))
-                    .append("|")
-                    .append("\n");
+            mdBuilder.append("|").append(conflict.getL1()).append(" and ").append(conflict.getL2()).append("|").append(getExplanationForLicenseConflict(conflict.getL1(), conflict.getL2())).append("|").append("\n");
         }
         return mdBuilder.toString();
     }
@@ -460,64 +231,21 @@ public class LPVSReportBuilder {
      * @param webhookConfig configuration related to the repository and webhook
      * @param vcs the string representation of the version control system
      */
-    private void addBlockOfTableForLicenseTypeMD(
-            StringBuilder mdBuilder,
-            Map<String, GroupInfo<?>> detectedLicenseInfo,
-            String type,
-            LPVSQueue webhookConfig,
-            LPVSVcs vcs) {
+    private void addBlockOfTableForLicenseTypeMD(StringBuilder mdBuilder, Map<String, GroupInfo<?>> detectedLicenseInfo, String type, LPVSQueue webhookConfig, LPVSVcs vcs) {
         long detectedLicenseCountByType = getDetectedLicenseCountByType(detectedLicenseInfo, type);
         if (detectedLicenseCountByType > 0) {
             // license spdx id
-            Map<String, GroupInfo<?>> licenseSpdxIds =
-                    (Map<String, GroupInfo<?>>) detectedLicenseInfo.get(type).elements;
+            Map<String, GroupInfo<?>> licenseSpdxIds = (Map<String, GroupInfo<?>>) detectedLicenseInfo.get(type).elements;
             for (String licenseSpdxId : licenseSpdxIds.keySet()) {
                 // vendor + component
-                Map<String, GroupInfo<?>> componentAndVendor =
-                        (Map<String, GroupInfo<?>>) licenseSpdxIds.get(licenseSpdxId).elements;
+                Map<String, GroupInfo<?>> componentAndVendor = (Map<String, GroupInfo<?>>) licenseSpdxIds.get(licenseSpdxId).elements;
                 for (String componentInfo : componentAndVendor.keySet()) {
                     // file path
-                    Map<String, GroupInfo<?>> filePath =
-                            (Map<String, GroupInfo<?>>)
-                                    componentAndVendor.get(componentInfo).elements;
+                    Map<String, GroupInfo<?>> filePath = (Map<String, GroupInfo<?>>) componentAndVendor.get(componentInfo).elements;
                     for (String filePathInfo : filePath.keySet()) {
-                        List<LPVSFile> fileInfos =
-                                (List<LPVSFile>) filePath.get(filePathInfo).elements;
+                        List<LPVSFile> fileInfos = (List<LPVSFile>) filePath.get(filePathInfo).elements;
                         for (LPVSFile fileInfo : fileInfos) {
-                            mdBuilder
-                                    .append("|")
-                                    .append(type)
-                                    .append(" / ")
-                                    .append(getExplanationForLicenseType(type))
-                                    .append("|")
-                                    .append(licenseSpdxId)
-                                    .append("|")
-                                    .append(componentInfo)
-                                    .append("|")
-                                    .append(filePathInfo)
-                                    .append("|")
-                                    .append("[")
-                                    .append(fileInfo.getComponentVersion())
-                                    .append("](")
-                                    .append(fileInfo.getComponentUrl())
-                                    .append(")")
-                                    .append("|")
-                                    .append(
-                                            !StringUtils.isBlank(fileInfo.getComponentFileUrl())
-                                                    ? "["
-                                                            + fileInfo.getComponentFilePath()
-                                                            + "]("
-                                                            + fileInfo.getComponentFileUrl()
-                                                            + ")"
-                                                    : fileInfo.getComponentFilePath())
-                                    .append("|")
-                                    .append(
-                                            LPVSCommentUtil.getMatchedLinesAsLink(
-                                                    webhookConfig, fileInfo, vcs))
-                                    .append("|")
-                                    .append(fileInfo.getSnippetMatch())
-                                    .append("|")
-                                    .append("\n");
+                            mdBuilder.append("|").append(type).append(" / ").append(getExplanationForLicenseType(type)).append("|").append(licenseSpdxId).append("|").append(componentInfo).append("|").append(filePathInfo).append("|").append("[").append(fileInfo.getComponentVersion()).append("](").append(fileInfo.getComponentUrl()).append(")").append("|").append(!StringUtils.isBlank(fileInfo.getComponentFileUrl()) ? "[" + fileInfo.getComponentFilePath() + "](" + fileInfo.getComponentFileUrl() + ")" : fileInfo.getComponentFilePath()).append("|").append(LPVSCommentUtil.getMatchedLinesAsLink(webhookConfig, fileInfo, vcs)).append("|").append(fileInfo.getSnippetMatch()).append("|").append("\n");
                         }
                     }
                 }
@@ -534,26 +262,9 @@ public class LPVSReportBuilder {
     private String generateLicenseConflictsTableHTML(List<LPVSConflict<String, String>> conflicts) {
         StringBuilder htmlBuilder = new StringBuilder();
         htmlBuilder.append("<table>").append("<thead>");
-        htmlBuilder
-                .append("<tr>")
-                .append("<th>Conflict</th>")
-                .append("<th>Explanation</th>")
-                .append("</tr>")
-                .append("</thead>")
-                .append("<tbody>");
-
+        htmlBuilder.append("<tr>").append("<th>Conflict</th>").append("<th>Explanation</th>").append("</tr>").append("</thead>").append("<tbody>");
         for (LPVSConflict<String, String> conflict : conflicts) {
-            htmlBuilder
-                    .append("<tr>")
-                    .append("<td>")
-                    .append(conflict.getL1())
-                    .append(" and ")
-                    .append(conflict.getL2())
-                    .append("</td>")
-                    .append("<td>")
-                    .append(getExplanationForLicenseConflict(conflict.getL1(), conflict.getL2()))
-                    .append("</td>")
-                    .append("</tr>");
+            htmlBuilder.append("<tr>").append("<td>").append(conflict.getL1()).append(" and ").append(conflict.getL2()).append("</td>").append("<td>").append(getExplanationForLicenseConflict(conflict.getL1(), conflict.getL2())).append("</td>").append("</tr>");
         }
         htmlBuilder.append("</tbody>").append("</table>");
         return htmlBuilder.toString();
@@ -567,12 +278,7 @@ public class LPVSReportBuilder {
      * @return the explanation for the specified license conflict
      */
     private String getExplanationForLicenseConflict(String lic1, String lic2) {
-        return "These two licenses are incompatible due to their conflicting terms and conditions. "
-                + "It is recommended to resolve this conflict by choosing either "
-                + lic1
-                + " or "
-                + lic2
-                + " for the affected components.";
+        return "These two licenses are incompatible due to their conflicting terms and conditions. " + "It is recommended to resolve this conflict by choosing either " + lic1 + " or " + lic2 + " for the affected components.";
     }
 
     /**
@@ -583,38 +289,17 @@ public class LPVSReportBuilder {
      * @param vcs the string representation of the version control system
      * @return the HTML content for the license table
      */
-    private String generateLicenseTableHTML(
-            Map<String, GroupInfo<?>> detectedLicenseInfo, LPVSQueue webhookConfig, LPVSVcs vcs) {
+    private String generateLicenseTableHTML(Map<String, GroupInfo<?>> detectedLicenseInfo, LPVSQueue webhookConfig, LPVSVcs vcs) {
         StringBuilder htmlBuilder = new StringBuilder();
-        htmlBuilder
-                .append("<table>")
-                .append("<thead>")
-                .append("<tr>")
-                .append("<th>License Type / Explanation</th>")
-                .append("<th>License SPDX ID</th>")
-                .append("<th>Vendor / Component</th>")
-                .append("<th>Repository File Path</th>")
-                .append("<th>Component Version</th>")
-                .append("<th>Component File Path</th>")
-                .append("<th>Matched Lines</th>")
-                .append("<th>Match Value</th>")
-                .append("</tr>")
-                .append("</thead>")
-                .append("<tbody>");
-
+        htmlBuilder.append("<table>").append("<thead>").append("<tr>").append("<th>License Type / Explanation</th>").append("<th>License SPDX ID</th>").append("<th>Vendor / Component</th>").append("<th>Repository File Path</th>").append("<th>Component Version</th>").append("<th>Component File Path</th>").append("<th>Matched Lines</th>").append("<th>Match Value</th>").append("</tr>").append("</thead>").append("<tbody>");
         // Prohibited licenses
-        addBlockOfTableForLicenseTypeHTML(
-                htmlBuilder, detectedLicenseInfo, prohibited, webhookConfig, vcs);
+        addBlockOfTableForLicenseTypeHTML(htmlBuilder, detectedLicenseInfo, prohibited, webhookConfig, vcs);
         // Restricted licenses
-        addBlockOfTableForLicenseTypeHTML(
-                htmlBuilder, detectedLicenseInfo, restricted, webhookConfig, vcs);
+        addBlockOfTableForLicenseTypeHTML(htmlBuilder, detectedLicenseInfo, restricted, webhookConfig, vcs);
         // Unreviewed licenses
-        addBlockOfTableForLicenseTypeHTML(
-                htmlBuilder, detectedLicenseInfo, unreviewed, webhookConfig, vcs);
+        addBlockOfTableForLicenseTypeHTML(htmlBuilder, detectedLicenseInfo, unreviewed, webhookConfig, vcs);
         // Permitted licenses
-        addBlockOfTableForLicenseTypeHTML(
-                htmlBuilder, detectedLicenseInfo, permitted, webhookConfig, vcs);
-
+        addBlockOfTableForLicenseTypeHTML(htmlBuilder, detectedLicenseInfo, permitted, webhookConfig, vcs);
         htmlBuilder.append("</tbody>").append("</table>");
         return htmlBuilder.toString();
     }
@@ -628,130 +313,67 @@ public class LPVSReportBuilder {
      * @param webhookConfig configuration related to the repository and webhook
      * @param vcs the string representation of the version control system
      */
-    private void addBlockOfTableForLicenseTypeHTML(
-            StringBuilder htmlBuilder,
-            Map<String, GroupInfo<?>> detectedLicenseInfo,
-            String type,
-            LPVSQueue webhookConfig,
-            LPVSVcs vcs) {
+    private void addBlockOfTableForLicenseTypeHTML(StringBuilder htmlBuilder, Map<String, GroupInfo<?>> detectedLicenseInfo, String type, LPVSQueue webhookConfig, LPVSVcs vcs) {
         long detectedLicenseCountByType = getDetectedLicenseCountByType(detectedLicenseInfo, type);
         boolean isNewRow;
         if (detectedLicenseCountByType > 0) {
             htmlBuilder.append("<tr>");
             isNewRow = true;
-
-            htmlBuilder
-                    .append("<td rowspan=\"")
-                    .append(detectedLicenseInfo.get(type).getCount())
-                    .append("\">");
-            switch (type.toUpperCase()) {
+            htmlBuilder.append("<td rowspan=\"").append(detectedLicenseInfo.get(type).getCount()).append("\">");
+            switch(type.toUpperCase()) {
                 case prohibited:
-                    htmlBuilder
-                            .append("<span style=\"color: red; font-weight: bold;\">")
-                            .append(type)
-                            .append("</span>");
+                    htmlBuilder.append("<span style=\"color: red; font-weight: bold;\">").append(type).append("</span>");
                     break;
                 case restricted:
                 case unreviewed:
-                    htmlBuilder
-                            .append("<span style=\"color: orange; font-weight: bold;\">")
-                            .append(type)
-                            .append("</span>");
+                    htmlBuilder.append("<span style=\"color: orange; font-weight: bold;\">").append(type).append("</span>");
                     break;
                 case permitted:
-                    htmlBuilder
-                            .append("<span style=\"color: green; font-weight: bold;\">")
-                            .append(type)
-                            .append("</span>");
+                    htmlBuilder.append("<span style=\"color: green; font-weight: bold;\">").append(type).append("</span>");
                     break;
             }
             htmlBuilder.append(" / ");
             htmlBuilder.append(getExplanationForLicenseType(type));
             htmlBuilder.append("</td>");
-
             // license spdx
-            Map<String, GroupInfo<?>> licenseSpdxIds =
-                    (Map<String, GroupInfo<?>>) detectedLicenseInfo.get(type).elements;
+            Map<String, GroupInfo<?>> licenseSpdxIds = (Map<String, GroupInfo<?>>) detectedLicenseInfo.get(type).elements;
             for (String licenseSpdxId : licenseSpdxIds.keySet()) {
                 if (!isNewRow) {
                     htmlBuilder.append("<tr>");
                     isNewRow = true;
                 }
-                htmlBuilder
-                        .append("<td rowspan=\"")
-                        .append(licenseSpdxIds.get(licenseSpdxId).getCount())
-                        .append("\">");
+                htmlBuilder.append("<td rowspan=\"").append(licenseSpdxIds.get(licenseSpdxId).getCount()).append("\">");
                 htmlBuilder.append(licenseSpdxId);
                 htmlBuilder.append("</td>");
-
                 // vendor + component
-                Map<String, GroupInfo<?>> componentAndVendor =
-                        (Map<String, GroupInfo<?>>) licenseSpdxIds.get(licenseSpdxId).elements;
+                Map<String, GroupInfo<?>> componentAndVendor = (Map<String, GroupInfo<?>>) licenseSpdxIds.get(licenseSpdxId).elements;
                 for (String componentInfo : componentAndVendor.keySet()) {
                     if (!isNewRow) {
                         htmlBuilder.append("<tr>");
                         isNewRow = true;
                     }
-
-                    htmlBuilder
-                            .append("<td rowspan=\"")
-                            .append(componentAndVendor.get(componentInfo).getCount())
-                            .append("\">")
-                            .append(componentInfo)
-                            .append("</td>");
-
+                    htmlBuilder.append("<td rowspan=\"").append(componentAndVendor.get(componentInfo).getCount()).append("\">").append(componentInfo).append("</td>");
                     // file path
-                    Map<String, GroupInfo<?>> filePath =
-                            (Map<String, GroupInfo<?>>)
-                                    componentAndVendor.get(componentInfo).elements;
+                    Map<String, GroupInfo<?>> filePath = (Map<String, GroupInfo<?>>) componentAndVendor.get(componentInfo).elements;
                     for (String filePathInfo : filePath.keySet()) {
                         if (!isNewRow) {
                             htmlBuilder.append("<tr>");
                             isNewRow = true;
                         }
-                        htmlBuilder
-                                .append("<td rowspan=\"")
-                                .append(filePath.get(filePathInfo).getCount())
-                                .append("\">")
-                                .append(filePathInfo)
-                                .append("</td>");
-
+                        htmlBuilder.append("<td rowspan=\"").append(filePath.get(filePathInfo).getCount()).append("\">").append(filePathInfo).append("</td>");
                         // version + file info + match info
-                        List<LPVSFile> fileInfos =
-                                (List<LPVSFile>) filePath.get(filePathInfo).elements;
+                        List<LPVSFile> fileInfos = (List<LPVSFile>) filePath.get(filePathInfo).elements;
                         for (LPVSFile fileInfo : fileInfos) {
                             if (!isNewRow) {
                                 htmlBuilder.append("<tr>");
                             }
-                            htmlBuilder
-                                    .append("<td>")
-                                    .append("<a href=\"")
-                                    .append(fileInfo.getComponentUrl())
-                                    .append("\">")
-                                    .append(fileInfo.getComponentVersion())
-                                    .append("</a>")
-                                    .append("</td><td>");
-
+                            htmlBuilder.append("<td>").append("<a href=\"").append(fileInfo.getComponentUrl()).append("\">").append(fileInfo.getComponentVersion()).append("</a>").append("</td><td>");
                             if (!StringUtils.isBlank(fileInfo.getComponentFileUrl())) {
-                                htmlBuilder
-                                        .append("<a href=\"")
-                                        .append(fileInfo.getComponentFileUrl())
-                                        .append("\">")
-                                        .append(fileInfo.getComponentFilePath())
-                                        .append("</a>");
+                                htmlBuilder.append("<a href=\"").append(fileInfo.getComponentFileUrl()).append("\">").append(fileInfo.getComponentFilePath()).append("</a>");
                             } else {
                                 htmlBuilder.append(fileInfo.getComponentFilePath());
                             }
-
-                            htmlBuilder
-                                    .append("</td><td>")
-                                    .append(
-                                            LPVSCommentUtil.getMatchedLinesAsLink(
-                                                    webhookConfig, fileInfo, vcs))
-                                    .append("</td><td>")
-                                    .append(fileInfo.getSnippetMatch())
-                                    .append("</td>");
-
+                            htmlBuilder.append("</td><td>").append(LPVSCommentUtil.getMatchedLinesAsLink(webhookConfig, fileInfo, vcs)).append("</td><td>").append(fileInfo.getSnippetMatch()).append("</td>");
                             htmlBuilder.append("</tr>");
                             isNewRow = false;
                         }
@@ -768,7 +390,7 @@ public class LPVSReportBuilder {
      * @return the explanation for the specified license type
      */
     private String getExplanationForLicenseType(String type) {
-        switch (type.toUpperCase()) {
+        switch(type.toUpperCase()) {
             case prohibited:
                 return "This license prohibits the use of the licensed code in certain contexts, such as commercial software development.";
             case restricted:
@@ -788,8 +410,7 @@ public class LPVSReportBuilder {
      * @param type the license type to count
      * @return the number of licenses detected for the given type
      */
-    private long getDetectedLicenseCountByType(
-            Map<String, GroupInfo<?>> detectedLicenseInfo, String type) {
+    private long getDetectedLicenseCountByType(Map<String, GroupInfo<?>> detectedLicenseInfo, String type) {
         if (detectedLicenseInfo == null || detectedLicenseInfo.get(type) == null) {
             return 0;
         }
@@ -807,24 +428,24 @@ public class LPVSReportBuilder {
         for (LPVSFile file : scanResults) {
             Set<LPVSLicense> licenses = file.getLicenses();
             for (LPVSLicense license : licenses) {
-                LPVSFile file_ =
-                        new LPVSFile() {
-                            {
-                                setFilePath(file.getFilePath());
-                                setAbsoluteFilePath(file.getAbsoluteFilePath());
-                                setSnippetType(file.getSnippetType());
-                                setSnippetMatch(file.getSnippetMatch());
-                                setMatchedLines(file.getMatchedLines());
-                                setLicenses(new HashSet<>(Collections.singletonList(license)));
-                                setComponentFilePath(file.getComponentFilePath());
-                                setComponentFileUrl(file.getComponentFileUrl());
-                                setComponentName(file.getComponentName());
-                                setComponentLines(file.getComponentLines());
-                                setComponentUrl(file.getComponentUrl());
-                                setComponentVendor(file.getComponentVendor());
-                                setComponentVersion(file.getComponentVersion());
-                            }
-                        };
+                LPVSFile file_ = new LPVSFile() {
+
+                    {
+                        setFilePath(file.getFilePath());
+                        setAbsoluteFilePath(file.getAbsoluteFilePath());
+                        setSnippetType(file.getSnippetType());
+                        setSnippetMatch(file.getSnippetMatch());
+                        setMatchedLines(file.getMatchedLines());
+                        setLicenses(new HashSet<>(Collections.singletonList(license)));
+                        setComponentFilePath(file.getComponentFilePath());
+                        setComponentFileUrl(file.getComponentFileUrl());
+                        setComponentName(file.getComponentName());
+                        setComponentLines(file.getComponentLines());
+                        setComponentUrl(file.getComponentUrl());
+                        setComponentVendor(file.getComponentVendor());
+                        setComponentVersion(file.getComponentVersion());
+                    }
+                };
                 filesScanResults.add(file_);
             }
         }
@@ -840,41 +461,7 @@ public class LPVSReportBuilder {
         Map<String, GroupInfo<?>> detectedLicenseInfo = null;
         if (scanResults != null && !scanResults.isEmpty()) {
             List<LPVSFile> filesScanResults = getLpvsFilesFromScanResults(scanResults);
-
-            detectedLicenseInfo =
-                    filesScanResults.stream()
-                            .collect(
-                                    Collectors.groupingBy(
-                                            this::getLicenseAccess,
-                                            Collectors.collectingAndThen(
-                                                    Collectors.groupingBy(
-                                                            this::getLicenseSpdxId,
-                                                            TreeMap::new,
-                                                            Collectors.collectingAndThen(
-                                                                    Collectors.groupingBy(
-                                                                            this::getComponentKey,
-                                                                            TreeMap::new,
-                                                                            Collectors
-                                                                                    .collectingAndThen(
-                                                                                            Collectors
-                                                                                                    .groupingBy(
-                                                                                                            this
-                                                                                                                    ::getFilePathKey,
-                                                                                                            TreeMap
-                                                                                                                    ::new,
-                                                                                                            Collectors
-                                                                                                                    .collectingAndThen(
-                                                                                                                            Collectors
-                                                                                                                                    .toList(),
-                                                                                                                            files ->
-                                                                                                                                    new GroupInfo<>(
-                                                                                                                                            files
-                                                                                                                                                    .size(),
-                                                                                                                                            files))),
-                                                                                            this
-                                                                                                    ::sumGroupInfo)),
-                                                                    this::sumGroupInfo)),
-                                                    this::sumGroupInfo)));
+            detectedLicenseInfo = filesScanResults.stream().collect(Collectors.groupingBy(this::getLicenseAccess, Collectors.collectingAndThen(Collectors.groupingBy(this::getLicenseSpdxId, TreeMap::new, Collectors.collectingAndThen(Collectors.groupingBy(this::getComponentKey, TreeMap::new, Collectors.collectingAndThen(Collectors.groupingBy(this::getFilePathKey, TreeMap::new, Collectors.collectingAndThen(Collectors.toList(), files -> new GroupInfo<>(files.size(), files))), this::sumGroupInfo)), this::sumGroupInfo)), this::sumGroupInfo)));
         }
         return detectedLicenseInfo;
     }
@@ -888,8 +475,7 @@ public class LPVSReportBuilder {
      *         and the original map
      */
     private GroupInfo<Object> sumGroupInfo(Map<String, GroupInfo<Object>> groupedBy) {
-        return new GroupInfo<>(
-                groupedBy.values().stream().mapToLong(GroupInfo::getCount).sum(), groupedBy);
+        return new GroupInfo<>(groupedBy.values().stream().mapToLong(GroupInfo::getCount).sum(), groupedBy);
     }
 
     /**

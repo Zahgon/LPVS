@@ -9,7 +9,6 @@ package com.lpvs.util;
 import com.lpvs.entity.LPVSFile;
 import com.lpvs.entity.LPVSQueue;
 import com.lpvs.entity.enums.LPVSVcs;
-
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -40,45 +39,7 @@ public class LPVSCommentUtil {
      * @param vcs            The {@link LPVSVcs} representing the version control system (e.g., GitHub).
      * @return A string containing formatted links to matched lines in the file.
      */
-    public static String getMatchedLinesAsLink(
-            LPVSQueue webhookConfig, LPVSFile file, LPVSVcs vcs) {
-        if (webhookConfig == null) {
-            return file.getMatchedLines();
-        }
-        String prefix =
-                LPVSPayloadUtil.getRepositoryUrl(webhookConfig)
-                        + "/blob/"
-                        + webhookConfig.getHeadCommitSHA()
-                        + "/"
-                        + file.getFilePath();
-        String matchedLines = "";
-        if (file.getMatchedLines().equals("all")) {
-            if (vcs != null && vcs.equals(LPVSVcs.GITHUB)) {
-                return "<a target=\"_blank\" href=\""
-                        + prefix
-                        + "\">"
-                        + file.getMatchedLines()
-                        + "</a>";
-            } else {
-                return file.getMatchedLines() + " (" + prefix + ")";
-            }
-        }
-        prefix = prefix.concat("#L");
-        for (String lineInfo : file.getMatchedLines().split(",")) {
-            String link = prefix + lineInfo.replace('-', 'L');
-            if (vcs != null && vcs.equals(LPVSVcs.GITHUB)) {
-                matchedLines =
-                        matchedLines.concat(
-                                "<a target=\"_blank\" href=\""
-                                        + link
-                                        + "\">"
-                                        + lineInfo
-                                        + "</a>  ");
-            } else {
-                matchedLines = matchedLines.concat(lineInfo + " (" + link + ") ");
-            }
-        }
-        log.debug("MatchedLines: " + matchedLines);
-        return matchedLines;
+    public static String getMatchedLinesAsLink(LPVSQueue webhookConfig, LPVSFile file, LPVSVcs vcs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

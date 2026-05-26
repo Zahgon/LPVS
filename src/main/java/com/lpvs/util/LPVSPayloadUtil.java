@@ -17,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.kohsuke.github.GHPullRequest;
 import org.kohsuke.github.GHRepository;
 import org.springframework.http.HttpHeaders;
-
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,9 +44,8 @@ public class LPVSPayloadUtil {
      * @return An InputStreamReader object with the specified input stream.
      * @throws UnsupportedEncodingException If UTF-8 encoding is not supported.
      */
-    public static InputStreamReader createInputStreamReader(InputStream inputStream)
-            throws UnsupportedEncodingException {
-        return new InputStreamReader(inputStream, "UTF-8");
+    public static InputStreamReader createInputStreamReader(InputStream inputStream) throws UnsupportedEncodingException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -57,7 +55,7 @@ public class LPVSPayloadUtil {
      * @return A BufferedReader for the given InputStreamReader.
      */
     public static BufferedReader createBufferReader(InputStreamReader inputStreamReader) {
-        return new BufferedReader(inputStreamReader);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -67,40 +65,7 @@ public class LPVSPayloadUtil {
      * @return the LPVSLicense object containing the parsed information from the payload, or null if the payload is invalid
      */
     public static LPVSLicense convertOsoriDbResponseToLicense(String payload) {
-        try {
-            Gson gson = new Gson();
-            JsonObject json = gson.fromJson(payload, JsonObject.class);
-            JsonObject messageList = json.getAsJsonObject("messageList");
-            JsonArray detailInfoArray = messageList.getAsJsonArray("detailInfo");
-
-            if (!detailInfoArray.isEmpty()) {
-                LPVSLicense lic = new LPVSLicense();
-                lic.setLicenseName(
-                        detailInfoArray.get(0).getAsJsonObject().get("name").getAsString());
-                lic.setSpdxId(
-                        detailInfoArray
-                                .get(0)
-                                .getAsJsonObject()
-                                .get("spdx_identifier")
-                                .getAsString());
-                lic.setAccess("UNREVIEWED");
-
-                List<String> nicknameList = new ArrayList<>();
-                JsonElement nicknameListArray =
-                        detailInfoArray.get(0).getAsJsonObject().get("nicknameList");
-                if (nicknameListArray != null && nicknameListArray.isJsonArray()) {
-                    nicknameListArray
-                            .getAsJsonArray()
-                            .forEach(element -> nicknameList.add(element.getAsString()));
-                }
-                lic.setAlternativeNames(String.join(",", nicknameList));
-
-                return lic;
-            }
-        } catch (Exception e) {
-            log.error("Error parsing OSORI DB payload: " + e.getMessage());
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -110,45 +75,7 @@ public class LPVSPayloadUtil {
      * @return the LPVSLicense object containing the parsed information from the payload, or null if the payload is invalid
      */
     public static LPVSLicense convertOsoriDbResponseToLicenseAlternative(String payload) {
-        try {
-            Gson gson = new Gson();
-            JsonObject json = gson.fromJson(payload, JsonObject.class);
-
-            LPVSLicense lic = new LPVSLicense();
-            lic.setLicenseName(json.get("name").getAsString());
-            lic.setSpdxId(json.get("spdxIdentifier").getAsString());
-
-            // Set access based on trafficLight field
-            JsonElement trafficLightElement = json.get("trafficLight");
-            if (trafficLightElement != null && !trafficLightElement.isJsonNull()) {
-                String trafficLight = trafficLightElement.getAsString();
-                if ("🔴".equals(trafficLight)) {
-                    lic.setAccess("PROHIBITED");
-                } else if ("🟡".equals(trafficLight)) {
-                    lic.setAccess("RESTRICTED");
-                } else if ("🟢".equals(trafficLight)) {
-                    lic.setAccess("PERMITTED");
-                } else {
-                    lic.setAccess("UNREVIEWED");
-                }
-            } else {
-                lic.setAccess("UNREVIEWED");
-            }
-
-            List<String> nicknameList = new ArrayList<>();
-            JsonElement nicknamesArray = json.get("nicknames");
-            if (nicknamesArray != null && nicknamesArray.isJsonArray()) {
-                nicknamesArray
-                        .getAsJsonArray()
-                        .forEach(element -> nicknameList.add(element.getAsString()));
-            }
-            lic.setAlternativeNames(String.join(",", nicknameList));
-
-            return lic;
-        } catch (Exception e) {
-            log.error("Error parsing alternative OSORI DB payload: " + e.getMessage());
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -159,15 +86,7 @@ public class LPVSPayloadUtil {
      * @throws IOException If an error occurs while reading the InputStream.
      */
     public static String convertInputStreamToString(InputStream inputStream) throws IOException {
-        BufferedReader in = createBufferReader(createInputStreamReader(inputStream));
-        String inputLine;
-        StringBuffer message = new StringBuffer();
-
-        while ((inputLine = in.readLine()) != null) {
-            message.append(inputLine);
-        }
-        in.close();
-        return message.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -177,56 +96,7 @@ public class LPVSPayloadUtil {
      * @return LPVSQueue object containing information extracted from the webhook payload.
      */
     public static LPVSQueue getGitHubWebhookConfig(String payload) {
-        Gson gson = new Gson();
-        LPVSQueue webhookConfig = new LPVSQueue();
-
-        JsonObject json = gson.fromJson(payload, JsonObject.class);
-        webhookConfig.setAction(
-                LPVSPullRequestAction.convertFrom(json.get("action").getAsString()));
-        String url = json.getAsJsonObject("pull_request").get("html_url").getAsString();
-        webhookConfig.setPullRequestUrl(url);
-        if (json.getAsJsonObject("pull_request")
-                .getAsJsonObject("head")
-                .getAsJsonObject("repo")
-                .get("fork")
-                .getAsBoolean()) {
-            webhookConfig.setPullRequestFilesUrl(
-                    json.getAsJsonObject("pull_request")
-                            .getAsJsonObject("head")
-                            .getAsJsonObject("repo")
-                            .get("html_url")
-                            .getAsString());
-        } else {
-            webhookConfig.setPullRequestFilesUrl(webhookConfig.getPullRequestUrl());
-        }
-        webhookConfig.setPullRequestAPIUrl(
-                json.getAsJsonObject("pull_request").get("url").getAsString());
-        webhookConfig.setRepositoryUrl(
-                json.getAsJsonObject("repository").get("html_url").getAsString());
-        webhookConfig.setUserId("GitHub hook");
-        webhookConfig.setHeadCommitSHA(
-                json.getAsJsonObject("pull_request")
-                        .getAsJsonObject("head")
-                        .get("sha")
-                        .getAsString());
-
-        webhookConfig.setPullRequestBase(
-                json.getAsJsonObject("pull_request")
-                        .getAsJsonObject("base")
-                        .getAsJsonObject("repo")
-                        .getAsJsonObject("owner")
-                        .get("login")
-                        .getAsString());
-        webhookConfig.setPullRequestHead(
-                json.getAsJsonObject("pull_request")
-                        .getAsJsonObject("head")
-                        .getAsJsonObject("repo")
-                        .getAsJsonObject("owner")
-                        .get("login")
-                        .getAsString());
-        webhookConfig.setSender(json.getAsJsonObject("sender").get("login").getAsString());
-        webhookConfig.setAttempts(0);
-        return webhookConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -236,24 +106,7 @@ public class LPVSPayloadUtil {
      * @return true if the payload is valid and LPVS can handle the event, false otherwise.
      */
     public static boolean checkPayload(String payload) {
-        if (payload.contains("\"zen\":")) {
-            log.debug("Initial webhook received");
-            return false;
-        }
-
-        Gson gson = new Gson();
-        JsonObject json = gson.fromJson(payload, JsonObject.class);
-        if (json == null || json.get("action") == null) {
-            log.error("'action' field is not presented in the payload.");
-            return false;
-        }
-        String actionString = json.get("action").getAsString();
-        log.debug("Action {}", actionString);
-        LPVSPullRequestAction action = LPVSPullRequestAction.convertFrom(actionString);
-        return (action != null)
-                && (action.equals(LPVSPullRequestAction.UPDATE)
-                        || action.equals(LPVSPullRequestAction.OPEN)
-                        || action.equals(LPVSPullRequestAction.REOPEN));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -267,7 +120,6 @@ public class LPVSPayloadUtil {
             log.error("Webhook Config is absent");
             throw new IllegalArgumentException("Webhook Config is absent");
         }
-
         if (null == webhookConfig.getRepositoryUrl()) {
             log.error("No repository URL info in webhook config");
             throw new IllegalArgumentException("No repository URL info in webhook config");
@@ -281,9 +133,7 @@ public class LPVSPayloadUtil {
      * @return The organization name.
      */
     public static String getRepositoryOrganization(LPVSQueue webhookConfig) {
-        checkWebhookConfig(webhookConfig);
-        List<String> url = Arrays.asList(webhookConfig.getRepositoryUrl().split("/"));
-        return url.get(url.size() - 2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -293,9 +143,7 @@ public class LPVSPayloadUtil {
      * @return The repository name.
      */
     public static String getRepositoryName(LPVSQueue webhookConfig) {
-        checkWebhookConfig(webhookConfig);
-        List<String> url = Arrays.asList(webhookConfig.getRepositoryUrl().split("/"));
-        return url.get(url.size() - 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -306,11 +154,7 @@ public class LPVSPayloadUtil {
      * @throws IllegalArgumentException If the provided LPVSQueue object is null.
      */
     public static String getRepositoryUrl(LPVSQueue webhookConfig) {
-        if (null == webhookConfig) {
-            log.error("Webhook Config is absent");
-            throw new IllegalArgumentException("Webhook Config is absent");
-        }
-        return webhookConfig.getRepositoryUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -321,14 +165,7 @@ public class LPVSPayloadUtil {
      * @throws IllegalArgumentException If the provided LPVSQueue object is null or if the pull request URL is absent.
      */
     public static String getPullRequestId(LPVSQueue webhookConfig) {
-        checkWebhookConfig(webhookConfig);
-        if (null == webhookConfig.getPullRequestUrl()) {
-            log.error("Pull Request URL is absent in webhook config");
-            throw new IllegalArgumentException("Pull Request URL is absent in webhook config");
-        }
-
-        List<String> url = Arrays.asList(webhookConfig.getPullRequestUrl().split("/"));
-        return url.get(url.size() - 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -348,35 +185,7 @@ public class LPVSPayloadUtil {
      * @return HttpHeaders object with a set of security headers.
      */
     public static HttpHeaders generateSecurityHeaders() {
-        HttpHeaders headers = new HttpHeaders();
-
-        // Enables HSTS for one year, including subdomains
-        headers.add("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-
-        // Minimal CSP allowing resources only from the same origin
-        headers.add("Content-Security-Policy", "default-src 'self'");
-
-        // Prevents browsers from MIME-sniffing a response
-        headers.add("X-Content-Type-Options", "nosniff");
-
-        // Prevents the content from being displayed in iframes
-        headers.add("X-Frame-Options", "DENY");
-
-        // Enables XSS protection in modern browsers
-        headers.add("X-XSS-Protection", "1; mode=block");
-
-        // Helps prevent clickjacking attacks by disallowing the content to be embedded in iframes
-        headers.add("Referrer-Policy", "same-origin");
-
-        // Helps mitigate the risk of cross-site scripting (XSS) attacks
-        headers.add("Feature-Policy", "none");
-
-        // Enables Cross-Origin Resource Sharing (CORS) with a restrictive policy
-        headers.add("Access-Control-Allow-Origin", "same-origin");
-        headers.add("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
-        headers.add("Access-Control-Allow-Headers", "Content-Type");
-
-        return headers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -387,22 +196,6 @@ public class LPVSPayloadUtil {
      * @return LPVSQueue configuration for the given GitHub repository and pull request.
      */
     public static LPVSQueue getGitHubWebhookConfig(GHRepository repo, GHPullRequest pR) {
-        LPVSQueue webhookConfig = new LPVSQueue();
-        webhookConfig.setPullRequestUrl(
-                pR.getHtmlUrl() != null ? pR.getHtmlUrl().toString() : null);
-        if (pR.getHead() != null
-                && pR.getHead().getRepository() != null
-                && pR.getHead().getRepository().getHtmlUrl() != null) {
-            webhookConfig.setPullRequestFilesUrl(
-                    pR.getHead().getRepository().getHtmlUrl().toString());
-        } else {
-            webhookConfig.setPullRequestFilesUrl(webhookConfig.getPullRequestUrl());
-        }
-        webhookConfig.setPullRequestAPIUrl(pR.getUrl() != null ? pR.getUrl().toString() : null);
-        webhookConfig.setRepositoryUrl(
-                repo.getHtmlUrl() != null ? repo.getHtmlUrl().toString() : null);
-        webhookConfig.setUserId("Single scan of pull request run");
-        webhookConfig.setHeadCommitSHA(pR.getHead() != null ? pR.getHead().getSha() : null);
-        return webhookConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

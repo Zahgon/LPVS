@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
-
 import java.util.*;
 
 /**
@@ -43,7 +42,8 @@ public class LPVSQueueProcessorService {
     @Value("${local.path:}")
     private String localPath;
 
-    @Autowired private LPVSWebhookService webhookService;
+    @Autowired
+    private LPVSWebhookService webhookService;
 
     /**
      * Constructor for LPVSQueueProcessorService.
@@ -52,10 +52,7 @@ public class LPVSQueueProcessorService {
      * @param webhookServiceFactory Service for creating instance of the webhook service.
      * @param isInternal Indicates the mode of LPVS operation.
      */
-    LPVSQueueProcessorService(
-            LPVSQueueService queueService,
-            LPVSWebhookServiceFactory webhookServiceFactory,
-            @Value("${lpvs.mode.internal:false}") boolean isInternal) {
+    LPVSQueueProcessorService(LPVSQueueService queueService, LPVSWebhookServiceFactory webhookServiceFactory, @Value("${lpvs.mode.internal:false}") boolean isInternal) {
         this.webhookService = webhookServiceFactory.createWebhookService(isInternal);
         this.queueService = queueService;
     }
@@ -68,20 +65,6 @@ public class LPVSQueueProcessorService {
      */
     @EventListener(ApplicationReadyEvent.class)
     protected void queueProcessor() throws Exception {
-        // Check for any pending elements in the LPVSQueue.
-        queueService.checkForQueue();
-
-        // Process LPVSQueue elements until the trigger is set.
-        while (StringUtils.isBlank(trigger) && StringUtils.isBlank(localPath)) {
-            // Get the first element from the LPVSQueue.
-            LPVSQueue webhookConfig = queueService.getQueueFirstElement();
-            log.info("PROCESS Webhook id = " + webhookConfig.getId());
-
-            // Set the date of the LPVSQueue element.
-            webhookConfig.setDate(new Date());
-
-            // Process the LPVSQueue element.
-            webhookService.processWebHook(webhookConfig);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

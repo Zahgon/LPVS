@@ -23,7 +23,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
@@ -82,14 +81,7 @@ public class LPVSWebhookServiceImpl implements LPVSWebhookService {
      * @param lpvsPullRequestRepository Repository for storing LPVSPullRequest entities.
      * @param maxAttempts Maximum attempts for processing LPVSQueue elements.
      */
-    public LPVSWebhookServiceImpl(
-            LPVSDetectService detectService,
-            LPVSLicenseService licenseService,
-            LPVSGitHubService gitHubService,
-            LPVSQueueService queueService,
-            LPVSQueueRepository queueRepository,
-            LPVSPullRequestRepository lpvsPullRequestRepository,
-            @Value("${lpvs.attempts:4}") int maxAttempts) {
+    public LPVSWebhookServiceImpl(LPVSDetectService detectService, LPVSLicenseService licenseService, LPVSGitHubService gitHubService, LPVSQueueService queueService, LPVSQueueRepository queueRepository, LPVSPullRequestRepository lpvsPullRequestRepository, @Value("${lpvs.attempts:4}") int maxAttempts) {
         this.lpvsPullRequestRepository = lpvsPullRequestRepository;
         this.detectService = detectService;
         this.licenseService = licenseService;
@@ -107,101 +99,6 @@ public class LPVSWebhookServiceImpl implements LPVSWebhookService {
     @Override
     @Async("threadPoolTaskExecutor")
     public void processWebHook(LPVSQueue webhookConfig) {
-        Long id = webhookConfig.getId();
-        log.info(
-                "Processing webhook ID: "
-                        + id
-                        + ", attempt: "
-                        + (webhookConfig.getAttempts() + 1)
-                        + " for PR: "
-                        + webhookConfig.getPullRequestUrl());
-        LPVSPullRequest pullRequest = lpvsPullRequestRepository.findByQueueId(id);
-
-        if (pullRequest == null) {
-            pullRequest = new LPVSPullRequest();
-            pullRequest.setQueueId(id);
-            pullRequest.setUser(webhookConfig.getUserId());
-            pullRequest.setRepositoryName(
-                    LPVSPayloadUtil.getRepositoryOrganization(webhookConfig)
-                            + "/"
-                            + LPVSPayloadUtil.getRepositoryName(webhookConfig));
-            pullRequest.setPullRequestUrl(webhookConfig.getPullRequestUrl());
-            pullRequest.setPullRequestFilesUrl(webhookConfig.getPullRequestFilesUrl());
-            pullRequest.setPullRequestHead(webhookConfig.getPullRequestHead());
-            pullRequest.setPullRequestBase(webhookConfig.getPullRequestBase());
-            pullRequest.setSender(webhookConfig.getSender());
-        }
-
-        try {
-
-            pullRequest.setDate(webhookConfig.getDate());
-            pullRequest.setStatus(LPVSPullRequestStatus.SCANNING.toString());
-            pullRequest = lpvsPullRequestRepository.saveAndFlush(pullRequest);
-
-            String filePath = gitHubService.getPullRequestFiles(webhookConfig);
-            if (filePath != null && Files.list(Paths.get(filePath)).count() != 0) {
-                log.debug("Successfully downloaded files");
-
-                // check repository license
-                String[] repositoryLicense = gitHubService.getRepositoryLicense(webhookConfig);
-
-                if (repositoryLicense != null) {
-                    LPVSLicense repoLicense =
-                            licenseService.getLicenseBySpdxIdAndName(
-                                    repositoryLicense[0],
-                                    Optional.ofNullable(repositoryLicense[1]));
-                    webhookConfig.setRepositoryLicense(repoLicense.getSpdxId());
-                } else {
-                    webhookConfig.setRepositoryLicense(null);
-                }
-                log.debug("Repository license: " + webhookConfig.getRepositoryLicense());
-
-                List<LPVSFile> files = detectService.runScan(webhookConfig, filePath);
-
-                // check license conflicts
-                List<LPVSConflict<String, String>> detectedConflicts =
-                        licenseService.findConflicts(webhookConfig, files);
-
-                log.debug("Creating comment");
-                gitHubService.commentResults(webhookConfig, files, detectedConflicts, pullRequest);
-                log.debug("Results posted on GitHub");
-                queueService.delete(webhookConfig);
-            } else {
-                log.warn("Files are not found. Probably pull request does not exist.");
-                throw new Exception(
-                        "Files are not found. Probably pull request does not exist. Terminating.");
-            }
-            log.info("Webhook ID: " + id + " - processing successfully completed");
-        } catch (Exception | Error e) {
-            pullRequest.setStatus(LPVSPullRequestStatus.INTERNAL_ERROR.toString());
-            pullRequest = lpvsPullRequestRepository.saveAndFlush(pullRequest);
-            log.error("Can't authorize commentResults() " + e.getMessage());
-            int currentAttempts = webhookConfig.getAttempts() + 1;
-            if (currentAttempts < maxAttempts) {
-                webhookConfig.setAttempts(currentAttempts);
-                try {
-                    queueService.addFirst(webhookConfig);
-                } catch (InterruptedException e1) {
-                    log.warn("Failed to update Queue element");
-                }
-                queueRepository.save(webhookConfig);
-            } else {
-                log.warn(
-                        "Maximum amount of processing webhook reached for pull request: "
-                                + pullRequest.getId()
-                                + " "
-                                + pullRequest.getPullRequestUrl());
-                try {
-                    gitHubService.commentResults(webhookConfig, null, null, pullRequest);
-                } catch (Exception ex) {
-                    log.error("Exception occurred: " + ex.getMessage());
-                }
-                queueService.delete(webhookConfig);
-                log.info(
-                        "Webhook ID: "
-                                + id
-                                + " - removed from the webhook because the number of attempts exceeded the max value");
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

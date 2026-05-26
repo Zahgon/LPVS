@@ -16,22 +16,18 @@ public enum LPVSPullRequestStatus {
      * Indicates that access to the pull request is not possible.
      */
     NO_ACCESS("Cannot access the pull request"),
-
     /**
      * Indicates that license issues have been detected in the pull request.
      */
     ISSUES_DETECTED("License issues detected"),
-
     /**
      * Indicates an internal error occurred while posting scan results.
      */
     INTERNAL_ERROR("Error while posting results"),
-
     /**
      * Indicates that the scan of the pull request has been completed.
      */
     COMPLETED("Scan completed"),
-
     /**
      * Indicates that the scan of the pull request is scheduled and in progress.
      */
@@ -57,7 +53,7 @@ public enum LPVSPullRequestStatus {
      * @return The string representation of the pull request status.
      */
     public String getPullRequestStatus() {
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -67,6 +63,6 @@ public enum LPVSPullRequestStatus {
      */
     @Override
     public String toString() {
-        return getPullRequestStatus();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

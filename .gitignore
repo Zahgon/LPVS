@@ -31,3 +31,8 @@ LPVS/Results/
 
 # MkDocs generated website
 doc/site/
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

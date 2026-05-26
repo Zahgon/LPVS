@@ -32,6 +32,6 @@ public class LPVSResponseWrapper {
      * @return The message included in the response wrapper.
      */
     public String getMessage() {
-        return this.message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

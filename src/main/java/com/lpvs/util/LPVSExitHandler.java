@@ -41,6 +41,6 @@ public class LPVSExitHandler {
      * @return The exit code that was passed as a parameter.
      */
     public int exit(int exitCode) {
-        return SpringApplication.exit(applicationContext, () -> exitCode);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

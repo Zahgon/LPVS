@@ -91,29 +91,10 @@ public class LPVSGitHubConnectionService {
      * @param exitHandler        Handler for exiting the application.
      */
     @Autowired
-    public LPVSGitHubConnectionService(
-            @Value("${" + GITHUB_LOGIN_PROP_NAME + "}") String GITHUB_LOGIN,
-            @Value("${" + GITHUB_AUTH_TOKEN_PROP_NAME + "}") String GITHUB_AUTH_TOKEN,
-            @Value("${" + GITHUB_API_URL_PROP_NAME + "}") String GITHUB_API_URL,
-            LPVSExitHandler exitHandler) {
-        this.GITHUB_LOGIN =
-                Optional.ofNullable(GITHUB_LOGIN)
-                        .filter(s -> !s.isEmpty())
-                        .orElse(
-                                Optional.ofNullable(System.getenv(GITHUB_LOGIN_ENV_VAR_NAME))
-                                        .orElse(""));
-        this.GITHUB_AUTH_TOKEN =
-                Optional.ofNullable(GITHUB_AUTH_TOKEN)
-                        .filter(s -> !s.isEmpty())
-                        .orElse(
-                                Optional.ofNullable(System.getenv(GITHUB_AUTH_TOKEN_ENV_VAR_NAME))
-                                        .orElse(""));
-        this.GITHUB_API_URL =
-                Optional.ofNullable(GITHUB_API_URL)
-                        .filter(s -> !s.isEmpty())
-                        .orElse(
-                                Optional.ofNullable(System.getenv(GITHUB_API_URL_ENV_VAR_NAME))
-                                        .orElse(""));
+    public LPVSGitHubConnectionService(@Value("${" + GITHUB_LOGIN_PROP_NAME + "}") String GITHUB_LOGIN, @Value("${" + GITHUB_AUTH_TOKEN_PROP_NAME + "}") String GITHUB_AUTH_TOKEN, @Value("${" + GITHUB_API_URL_PROP_NAME + "}") String GITHUB_API_URL, LPVSExitHandler exitHandler) {
+        this.GITHUB_LOGIN = Optional.ofNullable(GITHUB_LOGIN).filter(s -> !s.isEmpty()).orElse(Optional.ofNullable(System.getenv(GITHUB_LOGIN_ENV_VAR_NAME)).orElse(""));
+        this.GITHUB_AUTH_TOKEN = Optional.ofNullable(GITHUB_AUTH_TOKEN).filter(s -> !s.isEmpty()).orElse(Optional.ofNullable(System.getenv(GITHUB_AUTH_TOKEN_ENV_VAR_NAME)).orElse(""));
+        this.GITHUB_API_URL = Optional.ofNullable(GITHUB_API_URL).filter(s -> !s.isEmpty()).orElse(Optional.ofNullable(System.getenv(GITHUB_API_URL_ENV_VAR_NAME)).orElse(""));
         this.exitHandler = exitHandler;
     }
 
@@ -123,11 +104,7 @@ public class LPVSGitHubConnectionService {
     @PostConstruct
     private void checks() {
         if (this.GITHUB_AUTH_TOKEN.isEmpty() && StringUtils.isBlank(localPath)) {
-            log.error(
-                    GITHUB_AUTH_TOKEN_ENV_VAR_NAME
-                            + "("
-                            + GITHUB_AUTH_TOKEN_PROP_NAME
-                            + ") is not set.");
+            log.error(GITHUB_AUTH_TOKEN_ENV_VAR_NAME + "(" + GITHUB_AUTH_TOKEN_PROP_NAME + ") is not set.");
             exitHandler.exit(-1);
         }
     }
@@ -139,14 +116,7 @@ public class LPVSGitHubConnectionService {
      * @throws IOException if an error occurs during the GitHub connection.
      */
     public GitHub connectToGitHubApi() throws IOException {
-        GitHub gH;
-        if (GITHUB_AUTH_TOKEN.isEmpty()) setGithubTokenFromEnv();
-        if (GITHUB_API_URL.isEmpty()) gH = GitHub.connect(GITHUB_LOGIN, GITHUB_AUTH_TOKEN);
-        else
-            gH =
-                    GitHub.connectToEnterpriseWithOAuth(
-                            GITHUB_API_URL, GITHUB_LOGIN, GITHUB_AUTH_TOKEN);
-        return gH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -157,20 +127,13 @@ public class LPVSGitHubConnectionService {
      * @throws IOException if an error occurs during the GitHub connection.
      */
     public GitHub connectToEnterpriseApiWithCustomToken(String token) throws IOException {
-        GitHub gH;
-        if (StringUtils.isBlank(token)) {
-            gH = connectToGitHubApi();
-        } else {
-            gH = GitHub.connectToEnterpriseWithOAuth(GITHUB_API_URL, GITHUB_LOGIN, token);
-        }
-        return gH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Sets the GitHub authentication token from the environment variable if available.
      */
     public void setGithubTokenFromEnv() {
-        if (System.getenv("LPVS_GITHUB_TOKEN") != null)
-            GITHUB_AUTH_TOKEN = System.getenv("LPVS_GITHUB_TOKEN");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

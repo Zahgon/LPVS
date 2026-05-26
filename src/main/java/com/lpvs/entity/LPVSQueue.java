@@ -9,7 +9,6 @@ package com.lpvs.entity;
 import com.lpvs.entity.enums.LPVSPullRequestAction;
 import lombok.Getter;
 import lombok.Setter;
-
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
@@ -119,12 +118,14 @@ public class LPVSQueue implements Serializable {
     /**
      * Transient field representing the license information associated with the queue item.
      */
-    @Transient private String repositoryLicense;
+    @Transient
+    private String repositoryLicense;
 
     /**
      * Transient field representing the hub link associated with the queue item.
      */
-    @Transient private String hubLink;
+    @Transient
+    private String hubLink;
 
     /**
      * Checks if this queue item is equal to another object based on specific criteria.
@@ -134,14 +135,7 @@ public class LPVSQueue implements Serializable {
      */
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        LPVSQueue that = (LPVSQueue) o;
-        return attempts == that.attempts
-                && action == that.action
-                && Objects.equals(userId, that.userId)
-                && pullRequestUrl.equals(that.pullRequestUrl)
-                && Objects.equals(headCommitSHA, that.headCommitSHA);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -151,6 +145,6 @@ public class LPVSQueue implements Serializable {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(action, attempts, userId, pullRequestUrl, headCommitSHA);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

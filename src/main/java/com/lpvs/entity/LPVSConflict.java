@@ -8,7 +8,6 @@ package com.lpvs.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
 import java.util.Objects;
 
 /**
@@ -39,11 +38,7 @@ public class LPVSConflict<License1, License2> {
      */
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        LPVSConflict<?, ?> conflict = (LPVSConflict<?, ?>) o;
-        return (l1.equals(conflict.l1) && l2.equals(conflict.l2))
-                || (l1.equals(conflict.l2) && l2.equals(conflict.l1));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -54,6 +49,6 @@ public class LPVSConflict<License1, License2> {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(l1, l2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
